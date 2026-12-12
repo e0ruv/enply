@@ -5095,7 +5095,8 @@ function bindEvents() {
   const coverInput = $('#coverFile');
   const videoInput = $('#videoFile');
   if (videoInput) {
-    $('#videoDrop').addEventListener('click', () => videoInput.click());
+    /* the label already opens the picker through the transparent input — a JS
+       .click() on top of it would open the sheet twice on iOS */
     $('#videoDrop').addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); videoInput.click(); }
     });
