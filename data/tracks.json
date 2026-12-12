@@ -2,7 +2,7 @@
   "version": 1,
   "app": "ENPLY",
   "repo": "e0ruv/enply",
-  "updatedAt": "2026-11-22T10:01:20.870Z",
+  "updatedAt": "2026-12-12T07:50:25.260Z",
   "tracks": [
     {
       "id": "t1",
@@ -16,7 +16,7 @@
       ],
       "duration": 194,
       "plays": 55,
-      "cover": "./data/media/cover-t1.svg",
+      "cover": "./data/media/cover-t1-1797061820615.jpg",
       "lyrics": [
         [
           6.5,
@@ -147,6 +147,8 @@
           "Thirsty for you"
         ]
       ],
+      "lyricsText": "[00:06.50] You're the one I keep on thinking of\n[00:12.90] So tell me,\n[00:16.40] What you wanna wanna do boy?\n[00:22.40] 너는 마실수록 Thirsty\n[00:27.10] 분명 가득한데 Thirsty\n[00:31.60] Yeah, I got you boy\n[00:37.20] Sip sip sipping all night\n[00:42.60] 목이 타는 이 밤에\n[00:48.20] Just a little taste, boy\n[00:53.80] 한 모금 더 Thirsty\n[00:59.10] I can feel it coming, coming\n[01:04.50] 네 눈빛이 말해줘\n[01:10.20] So tell me what you want\n[01:16.40] What you wanna wanna do boy?\n[01:22.60] 너는 마실수록 Thirsty\n[01:27.40] 분명 가득한데 Thirsty\n[01:32.80] Yeah, I got you boy\n[01:38.40] Sip sip sipping all night\n[01:44.50] Don't stop, keep it going\n[01:50.60] 이 밤이 새도록\n[01:57.20] 한 방울도 남기지 마\n[02:04.10] Thirsty, thirsty\n[02:11.50] So tell me,\n[02:15.20] What you wanna wanna do boy?\n[02:22.50] 너는 마실수록 Thirsty\n[02:28.30] 분명 가득한데 Thirsty\n[02:35.00] Yeah, I got you boy\n[02:41.50] Sip sip sipping all night\n[02:48.20] 아침이 올 때까지\n[02:55.00] Thirsty, thirsty\n[03:03.00] 더는 못 참겠어\n[03:09.00] Thirsty for you",
+      "audio": "./data/media/audio-t1-1797061822662.mp3",
       "demo": true,
       "updatedAt": "2026-11-22T09:58:23.329Z"
     },
