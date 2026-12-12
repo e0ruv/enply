@@ -66,7 +66,7 @@ img{display:block}
     radial-gradient(42% 38% at 24% 24%,rgba(167,139,250,.18),rgba(167,139,250,0) 70%),
     radial-gradient(36% 34% at 78% 14%,rgba(236,72,153,.09),rgba(236,72,153,0) 72%),
     radial-gradient(40% 38% at 64% 86%,rgba(109,40,217,.22),rgba(109,40,217,0) 72%);
-  filter:blur(56px);transform:translate3d(0,0,0);animation:meshDrift 34s var(--spring) infinite alternate}
+  transform:translate3d(0,0,0);animation:meshDrift 34s var(--spring) infinite alternate}
 @keyframes meshDrift{from{transform:translate3d(-2%,-1.5%,0) scale(1.02)}to{transform:translate3d(2.5%,2%,0) scale(1.1)}}
 #bg::after{content:'';position:absolute;inset:0;opacity:.035;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");background-size:160px}
 .sprite{position:absolute;width:0;height:0;overflow:hidden}
@@ -438,7 +438,9 @@ img{display:block}
 @keyframes lvIn{from{opacity:0;transform:scale(.995)}to{opacity:1;transform:none}}
 /* the artwork itself is the backdrop: blown up, softened, and dimmed just enough
    for the lyrics to stay readable — the colours of the cover still come through */
-.lv-bg{position:absolute;inset:-20%;background-size:cover;background-position:center;filter:blur(64px) saturate(168%) brightness(.60);opacity:.95;transform:translateZ(0) scale(1.16);backface-visibility:hidden;will-change:transform;contain:paint}
+.lv-bg{position:absolute;inset:-6%;background-size:cover;background-position:center;opacity:.95;transform:translateZ(0);contain:paint}
+/* a cover from another origin cannot be baked — only then does the live blur stay */
+.lv-bg.needs-blur{filter:blur(56px) saturate(160%) brightness(.60)}
 .lv-tint{position:absolute;inset:0;background:
   radial-gradient(86% 74% at 8% -2%,var(--cover-glow,rgba(139,92,246,.34)),rgba(0,0,0,0) 70%),
   radial-gradient(130% 86% at 50% -18%,rgba(255,255,255,.10),rgba(255,255,255,0) 62%),
@@ -505,35 +507,40 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;heigh
 .lv-transport .pbtn.big:active{transform:scale(.94)}
 .lv-transport .pbtn.big .ic{width:25px;height:25px;fill:currentColor;stroke:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.35))}
 .lv.is-playing .lv-transport .pbtn.big{border-color:rgba(214,196,255,.46);background:radial-gradient(118% 142% at 50% -22%,rgba(255,255,255,.46),rgba(236,229,255,.17) 54%,rgba(196,181,253,.26) 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.64),inset 0 -1px 0 rgba(255,255,255,.10),inset 0 12px 22px -14px rgba(255,255,255,.48),0 12px 32px rgba(0,0,0,.38),0 0 30px rgba(167,139,250,.36),0 0 72px rgba(139,92,246,.20)}
-.lyrics{height:100%;min-height:0;min-width:0;max-width:100%;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;justify-content:flex-start;gap:30px;padding:40% 26px 60% 0;scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior:contain;overflow-anchor:none;-webkit-overflow-scrolling:touch;mask-image:linear-gradient(180deg,transparent 0,#000 11%,#000 89%,transparent 100%);-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 11%,#000 89%,transparent 100%)}
+.lyrics{position:relative;height:100%;min-height:0;min-width:0;max-width:100%;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;justify-content:flex-start;gap:30px;padding:40% 26px 60% 0;scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior:contain;overflow-anchor:none;-webkit-overflow-scrolling:touch;mask-image:linear-gradient(180deg,transparent 0,#000 11%,#000 89%,transparent 100%);-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 11%,#000 89%,transparent 100%)}
 .lyrics::-webkit-scrollbar{display:none}
-/* Apple Music style: one line is fully lit, the lines around it fall away in
-   opacity and a light blur. JS marks only three states — is-active on the line
-   being sung, is-near on its neighbour, is-far on everything else — so no more
-   than two blur values are ever painted. */
+/* Apple Music style: the line being sung is fully lit and the rest fall away in
+   opacity alone. JS marks three states — is-active on the line being sung,
+   is-near on its neighbour, is-far on everything else. Nothing in this column is
+   filtered: a blurred line had to be re-rastered on every scroll frame, which
+   is what made iPhone stutter. */
 .lyric{
   font-size:clamp(25px,2.5vw,40px);line-height:1.33;font-weight:800;letter-spacing:-.022em;
-  color:#fff;opacity:.38;filter:blur(2px);
-  transition:color .5s cubic-bezier(.22,.61,.36,1),filter .45s ease,opacity .45s ease,transform .6s cubic-bezier(.22,1,.36,1);
+  color:#fff;opacity:.40;
+  transition:color .5s cubic-bezier(.22,.61,.36,1),opacity .45s ease,transform .55s cubic-bezier(.22,1,.36,1);
   cursor:pointer;text-align:left;transform-origin:left center;
   -webkit-user-select:none;user-select:none;overflow-wrap:anywhere;word-break:keep-all;backface-visibility:hidden;
 }
-.lyric:hover{opacity:.92;filter:blur(.6px)}
+.lyric:hover{opacity:.92}
 .lyric:focus-visible{outline:2px solid rgba(196,181,253,.6);outline-offset:6px;border-radius:6px}
-/* two blur steps only, so iPhone GPUs never paint a blur per distance */
-.lyric.is-near{opacity:.52;filter:blur(1px)}
-.lyric.is-far{opacity:.20;filter:blur(2px)}
-.lyric.is-active{color:#fff;filter:none;opacity:1;transform:scale(1.035);letter-spacing:-.028em;text-shadow:0 0 26px rgba(255,255,255,.20),0 10px 46px rgba(0,0,0,.55);will-change:transform}
-.lyric.is-interlude{display:flex;align-items:center;gap:.34em;min-height:1.33em;filter:none;opacity:.55;cursor:pointer}
+.lyric.is-near{opacity:.55}
+.lyric.is-far{opacity:.22}
+.lyric.is-active{color:#fff;opacity:1;transform:scale(1.028);animation:lyrLineIn .52s cubic-bezier(.22,1,.36,1)}
+@keyframes lyrLineIn{from{transform:scale(1.012) translateY(5px)}to{transform:scale(1.028) translateY(0)}}
+/* the line fills one character at a time, each easing in over .3s, so it arrives
+   from the left like a wave; only the characters that just passed are touched */
+.lc{display:inline;opacity:1;transition:opacity .3s ease}
+.lyric.is-active .lc{opacity:.45}
+.lyric.is-active .lc.on{opacity:1;text-shadow:0 0 20px rgba(255,255,255,.26)}
+.lyric.is-interlude{display:flex;align-items:center;gap:.34em;min-height:1.33em;opacity:.55;cursor:pointer}
 .lyric.is-interlude.is-active{opacity:1}
-.lyric.is-interlude:hover{opacity:.9;filter:none}
-.ldot{width:.32em;height:.32em;border-radius:50%;background:currentColor;opacity:.5;transform-origin:center;animation:ldotPulse 1.9s ease-in-out infinite}
-.ldot:nth-child(2){animation-delay:.22s}
-.ldot:nth-child(3){animation-delay:.44s}
-.lyric.is-active .ldot{background:#fff;box-shadow:0 0 16px rgba(255,255,255,.5);animation-name:ldotPulseOn}
-@keyframes ldotPulse{0%,100%{transform:scale(.68);opacity:.3}50%{transform:scale(.95);opacity:.75}}
-@keyframes ldotPulseOn{0%,100%{transform:scale(.92);opacity:.72}50%{transform:scale(1.16);opacity:1}}
-@media (prefers-reduced-motion:reduce){.ldot{animation:none}}
+.lyric.is-interlude:hover{opacity:.9}
+/* the three-dot mark that waits above the column before the first line is sung */
+.lyr-intro{position:absolute;left:2px;top:calc(38% - 62px);display:flex;align-items:center;gap:7px;opacity:0;transition:opacity .5s ease;pointer-events:none}
+.lyr-intro span{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.62);animation:ldotPulse 1.9s ease-in-out infinite}
+.lyr-intro span:nth-child(2){animation-delay:.22s}
+.lyr-intro span:nth-child(3){animation-delay:.44s}
+.lyrics.is-preroll .lyr-intro{opacity:.9}
 .lyric-empty{margin-top:34%;font-size:15px;color:var(--txt-3);font-weight:500;filter:none;opacity:1}
 /* the pill that comes back to the line that is playing, after the reader has
    scrolled away by hand */
@@ -913,7 +920,7 @@ button:focus-visible,.filter:focus-visible,.chip:focus-visible,.tag:focus-visibl
 
   /* full screen now playing — immersive art / lyrics player */
   .lv{height:100vh;height:100dvh}
-  .lv-bg{inset:-24%;filter:blur(46px) saturate(160%) brightness(.52);opacity:.96;transform:translateZ(0) scale(1.16)}
+  .lv-bg{inset:-8%;opacity:.96}
   .lv-tint{background:
     radial-gradient(92% 58% at 6% -4%,var(--cover-glow,rgba(139,92,246,.34)),rgba(0,0,0,0) 72%),
     linear-gradient(180deg,rgba(8,4,18,.20) 0%,rgba(8,4,18,.10) 26%,rgba(9,4,20,.72) 78%,rgba(8,4,18,.94) 100%)}
@@ -1875,7 +1882,20 @@ const I18N = {
 
 const PATCH_NOTES = [
   {
-    ver: 'v1.8.0', date: '2026.12.12', latest: true,
+    ver: 'v1.8.1', date: '2026.12.12', latest: true,
+    ko: [
+      '재생 중인 가사가 애플뮤직처럼 한 글자씩 물 흐르듯 밝아져요. 아직 부르지 않은 글자는 반투명하게 남아 있다가 노래에 맞춰 왼쪽부터 차례로 차오릅니다.',
+      '노래가 시작되기 전 전주에서는 어떤 가사도 켜지지 않아요. 맨 위 점 세 개가 잠깐 맥동하다가, 첫 소절 타이밍에 첫 줄이 처음으로 밝아집니다.',
+      '아이폰에서 가사 화면이 훨씬 가볍게 돌아가도록 배경과 가사 표현 방식을 다시 만들었어요. 배경은 곡이 바뀔 때 한 번만 그려 두고 재생 중에는 다시 그리지 않으며, 위아래 가사에 걸려 있던 흐림 효과도 걷어냈습니다.'
+    ],
+    en: [
+      'The line being sung now fills in one character at a time, like Apple Music — the words not yet sung wait dimmed and light up from the left with the voice.',
+      'Nothing is lit before the first line: three dots pulse at the top and the first line lights up on its own timecode.',
+      'The lyrics screen runs much lighter on iPhone. The backdrop is drawn once when the track changes instead of being blurred live, and the blur on the other lines is gone.'
+    ]
+  },
+  {
+    ver: 'v1.8.0', date: '2026.12.12', latest: false,
     ko: [
       '가사 화면을 애플뮤직처럼 다듬었어요. 앨범 커버가 크게 번진 배경 위로 왼쪽 정렬된 굵은 가사가 흐르고, 지금 재생 중인 줄만 선명하게 밝아지며 위아래 줄은 거리에 따라 은은하게 흐려집니다.',
       '현재 줄은 화면 위쪽 40% 지점에 부드럽게 따라오고, 가사를 직접 스크롤하면 잠시 멈췄다가 4초 뒤 다시 따라와요. 그동안에는 ‘현재 가사로’ 버튼으로 바로 돌아올 수 있습니다.',
@@ -3450,24 +3470,41 @@ function syncAll() {
   updateProgress();
 }
 
+const progEls = {};
+const progCache = { pct: '', cur: '', rem: '' };
+const progEl = (id) => progEls[id] || (progEls[id] = document.getElementById(id));
 function updateProgress() {
   const p = state.dur ? clamp(state.pos / state.dur, 0, 1) : 0;
-  const pct = (p * 100) + '%';
-  const fill = $('#pFill'); if (fill) fill.style.width = pct;
-  const knob = $('#pKnob'); if (knob) knob.style.left = pct;
-  const lf = $('#lvFill'); if (lf) lf.style.width = pct;
-  const lk = $('#lvKnob'); if (lk) lk.style.left = pct;
-  const cur = $('#lvCur'); if (cur) cur.textContent = fmt(state.pos);
-  const rem = $('#lvRem'); if (rem) rem.textContent = '-' + fmt(Math.max(0, state.dur - state.pos));
+  const pct = (p * 100).toFixed(2) + '%';
+  if (pct !== progCache.pct) {
+    progCache.pct = pct;
+    const fill = progEl('pFill'); if (fill) fill.style.width = pct;
+    const knob = progEl('pKnob'); if (knob) knob.style.left = pct;
+    const lf = progEl('lvFill'); if (lf) lf.style.width = pct;
+    const lk = progEl('lvKnob'); if (lk) lk.style.left = pct;
+  }
+  /* the clock only changes once a second — rewriting it every frame would lay
+     the label out 60 times a second for nothing */
+  const cur = fmt(state.pos);
+  if (cur !== progCache.cur) {
+    progCache.cur = cur;
+    const el = progEl('lvCur'); if (el) el.textContent = cur;
+  }
+  const rem = '-' + fmt(Math.max(0, state.dur - state.pos));
+  if (rem !== progCache.rem) {
+    progCache.rem = rem;
+    const el = progEl('lvRem'); if (el) el.textContent = rem;
+  }
   if (state.lyricsOpen) updateLyricsActive();
   syncArtVideo();
 }
 
 /* ---------- lyrics ----------
-   Apple Music model: the line being sung sits at 40% of the column, fully lit,
-   and the rest recede with a little blur. The column follows along while the
-   track plays; a hand scroll stops the following for a moment and offers
-   “현재 가사로” to come back. */
+   Apple Music model: the line being sung rests at 38% of the column, fully lit,
+   and the rest recede in opacity alone. The column follows along while the track
+   plays; a hand scroll stops the following for a moment and offers
+   “현재 가사로” to come back. The active line fills in character by character
+   from audio.currentTime, so the words arrive with the voice. */
 const LYR_ANCHOR = 0.38;         /* where the current line rests (share of the column) */
 const LYR_RESUME_MS = 4000;      /* how long a hand scroll holds the view */
 const LYR_INTERLUDE = /^(?:[.…♪♫♩·\s]+|[([{]?\s*(?:간주|instrumental|interlude|break)\s*[)\]}]?)$/i;
@@ -3475,7 +3512,12 @@ let lyrRAF = 0;
 let lyrAutoUntil = 0;
 let lyrPaused = false;
 let lyrIdleTimer = 0;
-
+const LYR_TAG = /<(\d{1,2}):(\d{2}(?:\.\d{1,3})?)>/g;   /* enhanced LRC <mm:ss.xx> */
+let lyrNodes = [];       /* the .lyric elements of the track on screen */
+let lyrGeom = [];        /* { top, h } of every line inside the column, measured once */
+let lyrBoxH = 0;         /* the column height those numbers belong to */
+let lyrModel = null;     /* per line: when it starts and ends, its characters, when each lights */
+let lyrLit = -1;         /* how many characters of the active line have lit so far */
 function stopLyrScroll() { if (lyrRAF) { cancelAnimationFrame(lyrRAF); lyrRAF = 0; } }
 function scrollLyricsTo(top, instant) {
   const box = $('#lvLyrics');
@@ -3499,13 +3541,23 @@ function scrollLyricsTo(top, instant) {
   };
   lyrRAF = requestAnimationFrame(step);
 }
-function centerLine(node, instant) {
+/* every line is measured once — after a render and after a resize — so keeping
+   the column on the line being sung never asks the browser for the layout */
+function measureLyrics() {
   const box = $('#lvLyrics');
-  if (!box || !node) return;
-  const br = box.getBoundingClientRect();
-  const nr = node.getBoundingClientRect();
-  const top = box.scrollTop + (nr.top - br.top) - box.clientHeight * LYR_ANCHOR + nr.height / 2;
-  scrollLyricsTo(top, instant);
+  if (!box) return;
+  lyrBoxH = box.clientHeight || 0;
+  if (!lyrBoxH) return;
+  const base = box.getBoundingClientRect().top - box.scrollTop;
+  lyrGeom = lyrNodes.map((n) => {
+    const r = n.getBoundingClientRect();
+    return { top: r.top - base, h: r.height };
+  });
+}
+function centerLine(i, instant) {
+  const g = lyrGeom[i];
+  if (!g || !lyrBoxH) return;
+  scrollLyricsTo(g.top + g.h / 2 - lyrBoxH * LYR_ANCHOR, instant);
 }
 function sizeLyricsPad() {
   const box = $('#lvLyrics');
@@ -3515,8 +3567,8 @@ function sizeLyricsPad() {
   /* enough room on both sides for the first and last line to reach the anchor */
   box.style.paddingTop = Math.max(28, Math.round(h * LYR_ANCHOR)) + 'px';
   box.style.paddingBottom = Math.max(28, Math.round(h * (1 - LYR_ANCHOR))) + 'px';
+  measureLyrics();
 }
-
 function setLyricsFollow(on) {
   lyrPaused = !!on;
   const btn = $('#lyrFollow');
@@ -3550,29 +3602,70 @@ function onLyricsUserScroll() {
   pauseLyricsFollow();
 }
 
-function updateLyricsActive(force) {
-  if (!state.lyricsOpen) return;
-  const t = getTrack(state.trackId);
-  if (!t || !t.lyrics || !t.lyrics.length) return;
-  let idx = -1;
-  for (let i = 0; i < t.lyrics.length; i++) {
-    if (t.lyrics[i][0] <= state.pos + 0.06) idx = i; else break;
+function clearLineChars(line) {
+  if (!line || !line.els) return;
+  for (let k = 0; k < line.els.length; k++) {
+    const el = line.els[k];
+    if (el && el.classList.contains('on')) el.classList.remove('on');
   }
-  if (idx === state.lyricIdx && !force) return;
+}
+
+/* how much of the line has been sung: characters whose moment has passed light
+   up, the rest wait at a third. The DOM is touched only for the characters that
+   just crossed, so a frame with no crossing costs nothing at all. */
+function updateLineChars(force) {
+  const idx = state.lyricIdx;
+  const line = lyrModel && idx >= 0 ? lyrModel[idx] : null;
+  if (!line || line.interlude || !line.els) return;
+  const at = line.at;
+  let lit = 0;
+  if (state.pos >= line.t) {
+    while (lit < at.length && at[lit] <= state.pos + 0.02) lit++;
+  }
+  if (!force && lit === lyrLit) return;
+  if (force || lit < lyrLit) { clearLineChars(line); lyrLit = 0; }
+  for (let k = lyrLit; k < lit; k++) {
+    const el = line.els[k];
+    if (el) el.classList.add('on');
+  }
+  lyrLit = lit;
+}
+
+function setActiveLine(idx, force) {
+  const box = $('#lvLyrics');
+  const prev = state.lyricIdx;
   state.lyricIdx = idx;
-  const actIdx = idx >= 0 ? idx : 0;
-  const nodes = $$('#lvLyrics .lyric');
-  nodes.forEach((n, i) => {
-    const d = Math.abs(i - actIdx);
+  for (let i = 0; i < lyrNodes.length; i++) {
+    const n = lyrNodes[i];
+    /* before the first line is sung no line is active — the first one waits,
+       dim, and lights exactly when its own timecode arrives */
+    const d = idx < 0 ? i + 1 : Math.abs(i - idx);   /* before the first line the first one waits, near */
     n.classList.toggle('is-active', d === 0);
     n.classList.toggle('is-near', d === 1);
     n.classList.toggle('is-far', d > 1);
     if (d === 0) n.setAttribute('aria-current', 'true');
     else n.removeAttribute('aria-current');
-  });
-  if (lyrPaused) return;
-  const target = nodes[actIdx];
-  if (target) centerLine(target, !!force);
+  }
+  if (box) box.classList.toggle('is-preroll', idx < 0);
+  if (prev >= 0 && prev !== idx && lyrModel && lyrModel[prev]) clearLineChars(lyrModel[prev]);
+  const line = idx >= 0 && lyrModel ? lyrModel[idx] : null;
+  if (line) clearLineChars(line);       /* a line starts unlit and fills as it is sung */
+  lyrLit = -1;
+  updateLineChars(true);
+  if (!lyrPaused && line) centerLine(idx, !!force);
+}
+
+function updateLyricsActive(force) {
+  if (!state.lyricsOpen) return;
+  const model = lyrModel;
+  if (!model || !model.length || !lyrNodes.length) return;
+  const t = state.pos;
+  let idx = -1;
+  for (let i = 0; i < model.length; i++) {
+    if (model[i].t <= t + 0.06) idx = i; else break;
+  }
+  if (force || idx !== state.lyricIdx) setActiveLine(idx, force);
+  else updateLineChars(false);
 }
 
 /* take the position straight from the audio element, then re-mark the line */
@@ -3620,12 +3713,63 @@ function setCoverGlow(src) {
   img.src = src;
 }
 
+/* every line keeps the characters it prints (spaces too, so the sweep keeps the
+   pace of the sentence) and the moment each one should light. Enhanced LRC word
+   tags set those moments exactly; plain LRC shares the line out across them. */
+function buildLyricModel(lines, dur) {
+  const out = [];
+  for (let i = 0; i < lines.length; i++) {
+    const t = Number(lines[i][0]) || 0;
+    const next = i + 1 < lines.length ? Number(lines[i + 1][0]) || 0 : 0;
+    const raw = String(lines[i][1] == null ? '' : lines[i][1]);
+    const line = { t: t, end: 0, raw: raw, interlude: LYR_INTERLUDE.test(raw), plain: null, at: null, els: null };
+    const end = next > t + 0.2 ? next : (dur > t + 0.6 ? dur : t + 4);
+    line.end = Math.max(end, t + 0.6);
+    if (!line.interlude) {
+      const plain = [];
+      const stamp = [];
+      let pending = -1;
+      let tagged = false;
+      let last = 0;
+      let m;
+      LYR_TAG.lastIndex = 0;
+      while ((m = LYR_TAG.exec(raw))) {
+        const at = (parseInt(m[1], 10) || 0) * 60 + (parseFloat(m[2]) || 0);
+        const chunk = raw.slice(last, m.index);
+        for (let k = 0; k < chunk.length; k++) { plain.push(chunk[k]); stamp.push(pending); }
+        pending = at;
+        tagged = true;
+        last = LYR_TAG.lastIndex;
+      }
+      const rest = raw.slice(last);
+      for (let k = 0; k < rest.length; k++) { plain.push(rest[k]); stamp.push(pending); }
+      const n = plain.length;
+      const at = new Array(n);
+      const span = Math.max(0.4, line.end - t);
+      for (let k = 0; k < n; k++) {
+        at[k] = (tagged && stamp[k] >= 0) ? stamp[k] : t + span * (k + 1) / n;
+        if (k && at[k] < at[k - 1]) at[k] = at[k - 1];
+      }
+      line.plain = plain;
+      line.at = at;
+    }
+    out.push(line);
+  }
+  return out;
+}
+
 function lyricHTML(line, i) {
-  const text = String(line[1] == null ? '' : line[1]);
-  const head = '<div class="lyric' + (LYR_INTERLUDE.test(text) ? ' is-interlude' : '') + '" data-act="lyric-seek" data-t="' + (Number(line[0]) || 0) + '" data-i="' + i + '"' +
-    (LYR_INTERLUDE.test(text) ? ' aria-label="' + esc(tr('lyrics_interlude')) + '"' : '') + '>';
-  if (LYR_INTERLUDE.test(text)) return head + '<span class="ldot" aria-hidden="true"></span><span class="ldot" aria-hidden="true"></span><span class="ldot" aria-hidden="true"></span></div>';
-  return head + esc(text) + '</div>';
+  const inter = line.interlude;
+  const head = '<div class="lyric' + (inter ? ' is-interlude' : '') + '" data-act="lyric-seek" data-t="' + (line.t || 0) + '" data-i="' + i + '"' +
+    (inter ? ' aria-label="' + esc(tr('lyrics_interlude')) + '"' : '') + '>';
+  if (inter) return head + '<span class="ldot" aria-hidden="true"></span><span class="ldot" aria-hidden="true"></span><span class="ldot" aria-hidden="true"></span></div>';
+  let html = '';
+  const plain = line.plain;
+  for (let k = 0; k < plain.length; k++) {
+    const ch = plain[k];
+    html += /\s/.test(ch) ? ' ' : '<span class="lc">' + esc(ch) + '</span>';
+  }
+  return head + html + '</div>';
 }
 
 function renderLyrics() {
@@ -3633,7 +3777,7 @@ function renderLyrics() {
   if (!t) return;
   $('#lvCover').src = t.cover;
   $('#lvCover').alt = t.title;
-  $('#lvBg').style.backgroundImage = 'url("' + t.cover + '")';
+  setLyricsBackdrop(t.cover);
   setCoverGlow(t.cover);
   MQ.set($('#lvTitle'), t.title);
   MQ.set($('#lvArtist'), t.artist);
@@ -3645,15 +3789,108 @@ function renderLyrics() {
   if (artVideoTrack !== t.id) { artVideoTrack = t.id; setArtVideo(false); }
   syncArtBadge();
   const box = $('#lvLyrics');
+  lyrModel = null; lyrNodes = []; lyrGeom = []; lyrBoxH = 0; lyrLit = -1;
   if (!t.lyrics || !t.lyrics.length) {
+    box.classList.remove('is-preroll');
     box.innerHTML = '<div class="lyric-empty">' + tr('lyrics_empty') + '</div>';
     setLyricsFollow(false);
     return;
   }
-  box.innerHTML = t.lyrics.map(lyricHTML).join('');
+  lyrModel = buildLyricModel(t.lyrics, state.dur || t.duration || 0);
+  box.innerHTML = (lyrModel[0].t > 2 ? '<div class="lyr-intro" aria-hidden="true"><span></span><span></span><span></span></div>' : '') +
+    lyrModel.map(lyricHTML).join('');
+  lyrNodes = $$('#lvLyrics .lyric');
+  /* each line keeps its characters in order; a space prints nothing, so it keeps
+     no element and only holds its place in the timing */
+  for (let i = 0; i < lyrNodes.length; i++) {
+    const line = lyrModel[i];
+    if (!line || line.interlude) continue;
+    const els = new Array(line.plain.length);
+    const kids = lyrNodes[i].querySelectorAll('.lc');
+    let k = 0;
+    for (let j = 0; j < kids.length; j++) {
+      while (k < line.plain.length && /\s/.test(line.plain[k])) k++;
+      if (k >= line.plain.length) break;
+      els[k] = kids[j];
+      k++;
+    }
+    line.els = els;
+  }
   state.lyricIdx = -2;
+  lyrLit = -1;
   setLyricsFollow(false);
+  if (state.lyricsOpen) sizeLyricsPad();
   updateLyricsActive(true);
+}
+
+/* ---------- the backdrop of Now Playing ----------
+   The cover used to be painted across the whole screen behind a live blur of
+   46–64px, re-rastered while the lyrics scrolled. It is now baked once, when the
+   track changes, into a small blurred picture that is simply stretched: no
+   filter is left on screen while anything moves. */
+const lvBgCache = {};
+function setLyricsBackdrop(src) {
+  const el = $('#lvBg');
+  if (!el || !src) return;
+  if (el.dataset.src === src) return;
+  el.dataset.src = src;
+  const paint = (url) => {
+    if (el.dataset.src !== src) return;
+    el.style.backgroundImage = 'url("' + url + '")';
+  };
+  const live = () => {
+    if (el.dataset.src !== src) return;
+    /* the cover cannot be read back — the old live blur stays for this one */
+    el.classList.add('needs-blur');
+    el.style.backgroundImage = 'url("' + src + '")';
+  };
+  if (lvBgCache[src]) { el.classList.remove('needs-blur'); paint(lvBgCache[src]); return; }
+  const img = new Image();
+  img.onerror = live;
+  img.onload = () => {
+    let url = '';
+    try {
+      const S = 160, T = 24;
+      const sw = img.naturalWidth || img.width || 640;
+      const sh = img.naturalHeight || img.height || 640;
+      const c = document.createElement('canvas');
+      c.width = S; c.height = S;
+      const g = c.getContext('2d');
+      const tiny = document.createElement('canvas');
+      tiny.width = T; tiny.height = T;
+      const tg = tiny.getContext('2d');
+      if (!g || !tg) { live(); return; }
+      /* cover-fit into 24px: that downscale is the blur, done once */
+      const k = Math.max(T / sw, T / sh);
+      tg.imageSmoothingEnabled = true;
+      tg.drawImage(img, (T - sw * k) / 2, (T - sh * k) / 2, sw * k, sh * k);
+      g.imageSmoothingEnabled = true;
+      if ('imageSmoothingQuality' in g) g.imageSmoothingQuality = 'high';
+      g.drawImage(tiny, 0, 0, T, T, 0, 0, S, S);
+      /* what the filter used to add: a little more colour, a little less light */
+      try {
+        const d = g.getImageData(0, 0, S, S);
+        const px = d.data;
+        for (let i = 0; i < px.length; i += 4) {
+          const r = px[i], gg = px[i + 1], b = px[i + 2];
+          const lum = r * 0.299 + gg * 0.587 + b * 0.114;
+          px[i] = Math.round((lum + (r - lum) * 1.7) * 0.70);
+          px[i + 1] = Math.round((lum + (gg - lum) * 1.7) * 0.70);
+          px[i + 2] = Math.round((lum + (b - lum) * 1.7) * 0.70);
+        }
+        g.putImageData(d, 0, 0);
+      } catch (e) { /* a tinted cover is still a fine backdrop */ }
+      url = c.toDataURL('image/jpeg', 0.82);
+    } catch (e) {
+      live();
+      return;
+    }
+    lvBgCache[src] = url;
+    el.classList.remove('needs-blur');
+    paint(url);
+  };
+  img.decoding = 'async';
+  img.src = src;
 }
 
 /* ---------- artwork: cover ⇄ video ----------
