@@ -2,7 +2,7 @@
   "version": 1,
   "app": "ENPLY",
   "repo": "e0ruv/enply",
-  "updatedAt": "2026-12-12T07:50:25.260Z",
+  "updatedAt": "2026-12-12T07:52:38.753Z",
   "tracks": [
     {
       "id": "t1",
@@ -19,135 +19,339 @@
       "cover": "./data/media/cover-t1-1797061820615.jpg",
       "lyrics": [
         [
-          6.5,
-          "You're the one I keep on thinking of"
+          6.29,
+          "Yeah Yeah"
         ],
         [
-          12.9,
-          "So tell me,"
+          11.22,
+          "난 또 너를 두드리고 있어"
         ],
         [
-          16.4,
-          "What you wanna wanna do boy?"
+          14.36,
+          "반짝이는 수면 위를 매일"
         ],
         [
-          22.4,
-          "너는 마실수록 Thirsty"
+          16.67,
+          "잔잔하게 일렁이는 Sign"
         ],
         [
-          27.1,
+          21.55,
+          "날 (봐)"
+        ],
+        [
+          23.66,
+          "알 수 없는 너를 가만 보면"
+        ],
+        [
+          26.7,
+          "깊은 그 눈빛이 궁금해지면"
+        ],
+        [
+          29.77,
+          "괜히 거친 바람처럼 난"
+        ],
+        [
+          35.34,
+          "너를 헤집어"
+        ],
+        [
+          37.5,
+          "알아 하루 종일"
+        ],
+        [
+          38.77,
+          "넌 비춰 빠짐없이"
+        ],
+        [
+          40.46,
+          "내 어떤 날씨까지 Oh"
+        ],
+        [
+          42.32,
+          "맑게 개다 흐려도 Ah-Ah"
+        ],
+        [
+          44.8,
+          "웃는 너는 Ah-Ah"
+        ],
+        [
+          46.25,
+          "So tell me, What you wanna wanna do boy?"
+        ],
+        [
+          48.81,
+          "너는 닿을수록 Thirsty"
+        ],
+        [
+          51.97,
           "분명 가득한데 Thirsty"
         ],
         [
-          31.6,
+          54.21,
           "Yeah, I got you boy"
         ],
         [
-          37.2,
+          56.16,
           "Sip sip sipping all night"
         ],
         [
-          42.6,
-          "목이 타는 이 밤에"
+          57.98,
+          "더 Deep deep deep in all night"
         ],
         [
-          48.2,
-          "Just a little taste, boy"
+          61.19,
+          "얕은 수면보다 훨씬"
         ],
         [
-          53.8,
-          "한 모금 더 Thirsty"
+          64.38,
+          "짙은 너의 맘 끝까지"
         ],
         [
-          59.1,
-          "I can feel it coming, coming"
+          67.4,
+          "알고 싶어져"
         ],
         [
-          64.5,
-          "네 눈빛이 말해줘"
+          68.44,
+          "Sip sip sipping all night"
         ],
         [
-          70.2,
-          "So tell me what you want"
+          70.72,
+          "더 Deep deep deep in all night"
         ],
         [
-          76.4,
-          "What you wanna wanna do boy?"
+          73.11,
+          "맘이 커질수록 Thirsty"
         ],
         [
-          82.6,
-          "너는 마실수록 Thirsty"
+          74.98,
+          "Tell me, Tell me"
         ],
         [
-          87.4,
+          75.3,
+          "느껴 너의 눈빛 향기"
+        ],
+        [
+          76.45,
+          "Feel so good"
+        ],
+        [
+          76.95,
+          "Can't nobody ever stop me"
+        ],
+        [
+          77.95,
+          "순간 세상이 멈춘 것 같이"
+        ],
+        [
+          79.36,
+          "머리에 Ding"
+        ],
+        [
+          79.98,
+          "물결처럼 어질어질"
+        ],
+        [
+          81.12,
+          "넌 어때 웃지 말고"
+        ],
+        [
+          82.82,
+          "Uh 가만 보지 말고"
+        ],
+        [
+          84.03,
+          "인정해 봐 Real"
+        ],
+        [
+          85.18,
+          "지금 Boom boom trigger"
+        ],
+        [
+          86.93,
+          "I 자꾸 심술 나 왠지 I"
+        ],
+        [
+          92,
+          "부푼 맘이 난 가끔 Ah-Ah"
+        ],
+        [
+          94.32,
+          "미울 만큼 Ah-Ah"
+        ],
+        [
+          95.73,
+          "So tell me, What you wanna wanna do boy?"
+        ],
+        [
+          98.28,
+          "너는 닿을수록 Thirsty"
+        ],
+        [
+          101.07,
           "분명 가득한데 Thirsty"
         ],
         [
-          92.8,
+          104.55,
           "Yeah, I got you boy"
         ],
         [
-          98.4,
+          106.39,
           "Sip sip sipping all night"
         ],
         [
-          104.5,
-          "Don't stop, keep it going"
+          107.83,
+          "더 Deep deep deep in all night"
         ],
         [
-          110.6,
-          "이 밤이 새도록"
+          110.77,
+          "얕은 수면보다 훨씬"
         ],
         [
-          117.2,
-          "한 방울도 남기지 마"
+          113.86,
+          "짙은 너의 맘 끝까지"
         ],
         [
-          124.1,
-          "Thirsty, thirsty"
+          116.95,
+          "알고 싶어져"
         ],
         [
-          131.5,
-          "So tell me,"
+          118.03,
+          "Sip sip sipping all night"
         ],
         [
-          135.2,
-          "What you wanna wanna do boy?"
+          120.35,
+          "더 Deep deep deep in all night"
         ],
         [
-          142.5,
-          "너는 마실수록 Thirsty"
+          122.74,
+          "맘이 커질수록 Thirsty"
         ],
         [
-          148.3,
-          "분명 가득한데 Thirsty"
+          124.4,
+          "조급한 생각은 No No"
         ],
         [
-          155,
+          127.66,
+          "이건 또 너를 위한 감정인 거야"
+        ],
+        [
+          130.67,
+          "Sip sip sip sip"
+        ],
+        [
+          132.21,
+          "그래서 난"
+        ],
+        [
+          133.19,
+          "Sip sip sip"
+        ],
+        [
+          134.66,
+          "So thirsty thirsty thirsty"
+        ],
+        [
+          136.92,
+          "Talking 'bout it, Talking 'bout it"
+        ],
+        [
+          138.23,
+          "솔직하게 전부"
+        ],
+        [
+          139.71,
+          "수면 깊이 감춰 놓은"
+        ],
+        [
+          141.27,
+          "네 맘으로 적셔 날"
+        ],
+        [
+          143.29,
+          "네 눈 속에 내가 좋아"
+        ],
+        [
+          144.79,
+          "그래 계속 욕심이 나"
+        ],
+        [
+          146.09,
+          "당연한 걸 너도 아마"
+        ],
+        [
+          147.52,
+          "Don't cha Don't cha Don't cha"
+        ],
+        [
+          150.03,
+          "Don't you baby"
+        ],
+        [
+          150.98,
+          "괜한 투정처럼 Thirsty"
+        ],
+        [
+          154.15,
+          "아니 사실인 걸 Thirsty"
+        ],
+        [
+          157.04,
           "Yeah, I got you boy"
         ],
         [
-          161.5,
+          159,
           "Sip sip sipping all night"
         ],
         [
-          168.2,
-          "아침이 올 때까지"
+          160.59,
+          "더 Deep deep deep in all night"
         ],
         [
-          175,
-          "Thirsty, thirsty"
+          163.32,
+          "여린 물결보다 고이"
         ],
         [
-          183,
-          "더는 못 참겠어"
+          166.48,
+          "너의 맘을 어루만질"
         ],
         [
-          189,
-          "Thirsty for you"
+          169.55,
+          "준비돼 있어"
+        ],
+        [
+          170.62,
+          "Sip sip sipping all night"
+        ],
+        [
+          172.91,
+          "더 Deep deep deep in all night"
+        ],
+        [
+          175.32,
+          "그래 너만 보면 Thirsty"
+        ],
+        [
+          177.29,
+          "Woah (I'll make you)"
+        ],
+        [
+          180.27,
+          "Woah (I'll make you)"
+        ],
+        [
+          183.55,
+          "Woah"
+        ],
+        [
+          186.94,
+          "Woah Baby"
+        ],
+        [
+          188.11,
+          "그래 너에게만 Thirsty"
         ]
       ],
-      "lyricsText": "[00:06.50] You're the one I keep on thinking of\n[00:12.90] So tell me,\n[00:16.40] What you wanna wanna do boy?\n[00:22.40] 너는 마실수록 Thirsty\n[00:27.10] 분명 가득한데 Thirsty\n[00:31.60] Yeah, I got you boy\n[00:37.20] Sip sip sipping all night\n[00:42.60] 목이 타는 이 밤에\n[00:48.20] Just a little taste, boy\n[00:53.80] 한 모금 더 Thirsty\n[00:59.10] I can feel it coming, coming\n[01:04.50] 네 눈빛이 말해줘\n[01:10.20] So tell me what you want\n[01:16.40] What you wanna wanna do boy?\n[01:22.60] 너는 마실수록 Thirsty\n[01:27.40] 분명 가득한데 Thirsty\n[01:32.80] Yeah, I got you boy\n[01:38.40] Sip sip sipping all night\n[01:44.50] Don't stop, keep it going\n[01:50.60] 이 밤이 새도록\n[01:57.20] 한 방울도 남기지 마\n[02:04.10] Thirsty, thirsty\n[02:11.50] So tell me,\n[02:15.20] What you wanna wanna do boy?\n[02:22.50] 너는 마실수록 Thirsty\n[02:28.30] 분명 가득한데 Thirsty\n[02:35.00] Yeah, I got you boy\n[02:41.50] Sip sip sipping all night\n[02:48.20] 아침이 올 때까지\n[02:55.00] Thirsty, thirsty\n[03:03.00] 더는 못 참겠어\n[03:09.00] Thirsty for you",
+      "lyricsText": "[00:06.29] Yeah Yeah\n[00:11.22] 난 또 너를 두드리고 있어\n[00:14.36] 반짝이는 수면 위를 매일\n[00:16.67] 잔잔하게 일렁이는 Sign\n[00:21.55] 날 (봐)\n[00:23.66] 알 수 없는 너를 가만 보면\n[00:26.70] 깊은 그 눈빛이 궁금해지면\n[00:29.77] 괜히 거친 바람처럼 난\n[00:35.34] 너를 헤집어\n[00:37.50] 알아 하루 종일\n[00:38.77] 넌 비춰 빠짐없이\n[00:40.46] 내 어떤 날씨까지 Oh\n[00:42.32] 맑게 개다 흐려도 Ah-Ah\n[00:44.80] 웃는 너는 Ah-Ah\n[00:46.25] So tell me, What you wanna wanna do boy?\n[00:48.81] 너는 닿을수록 Thirsty\n[00:51.97] 분명 가득한데 Thirsty\n[00:54.21] Yeah, I got you boy\n[00:56.16] Sip sip sipping all night\n[00:57.98] 더 Deep deep deep in all night\n[01:01.19] 얕은 수면보다 훨씬\n[01:04.38] 짙은 너의 맘 끝까지\n[01:07.40] 알고 싶어져\n[01:08.44] Sip sip sipping all night\n[01:10.72] 더 Deep deep deep in all night\n[01:13.11] 맘이 커질수록 Thirsty\n[01:14.98] Tell me, Tell me\n[01:15.30] 느껴 너의 눈빛 향기\n[01:16.45] Feel so good\n[01:16.95] Can't nobody ever stop me\n[01:17.95] 순간 세상이 멈춘 것 같이\n[01:19.36] 머리에 Ding\n[01:19.98] 물결처럼 어질어질\n[01:21.12] 넌 어때 웃지 말고\n[01:22.82] Uh 가만 보지 말고\n[01:24.03] 인정해 봐 Real\n[01:25.18] 지금 Boom boom trigger\n[01:26.93] I 자꾸 심술 나 왠지 I\n[01:32.00] 부푼 맘이 난 가끔 Ah-Ah\n[01:34.32] 미울 만큼 Ah-Ah\n[01:35.73] So tell me, What you wanna wanna do boy?\n[01:38.28] 너는 닿을수록 Thirsty\n[01:41.07] 분명 가득한데 Thirsty\n[01:44.55] Yeah, I got you boy\n[01:46.39] Sip sip sipping all night\n[01:47.83] 더 Deep deep deep in all night\n[01:50.77] 얕은 수면보다 훨씬\n[01:53.86] 짙은 너의 맘 끝까지\n[01:56.95] 알고 싶어져\n[01:58.03] Sip sip sipping all night\n[02:00.35] 더 Deep deep deep in all night\n[02:02.74] 맘이 커질수록 Thirsty\n[02:04.40] 조급한 생각은 No No\n[02:07.66] 이건 또 너를 위한 감정인 거야\n[02:10.67] Sip sip sip sip\n[02:12.21] 그래서 난\n[02:13.19] Sip sip sip\n[02:14.66] So thirsty thirsty thirsty\n[02:16.92] Talking 'bout it, Talking 'bout it\n[02:18.23] 솔직하게 전부\n[02:19.71] 수면 깊이 감춰 놓은\n[02:21.27] 네 맘으로 적셔 날\n[02:23.29] 네 눈 속에 내가 좋아\n[02:24.79] 그래 계속 욕심이 나\n[02:26.09] 당연한 걸 너도 아마\n[02:27.52] Don't cha Don't cha Don't cha\n[02:30.03] Don't you baby\n[02:30.98] 괜한 투정처럼 Thirsty\n[02:34.15] 아니 사실인 걸 Thirsty\n[02:37.04] Yeah, I got you boy\n[02:39.00] Sip sip sipping all night\n[02:40.59] 더 Deep deep deep in all night\n[02:43.32] 여린 물결보다 고이\n[02:46.48] 너의 맘을 어루만질\n[02:49.55] 준비돼 있어\n[02:50.62] Sip sip sipping all night\n[02:52.91] 더 Deep deep deep in all night\n[02:55.32] 그래 너만 보면 Thirsty\n[02:57.29] Woah (I'll make you)\n[03:00.27] Woah (I'll make you)\n[03:03.55] Woah\n[03:06.94] Woah Baby\n[03:08.11] 그래 너에게만 Thirsty",
       "audio": "./data/media/audio-t1-1797061822662.mp3",
       "demo": true,
       "updatedAt": "2026-11-22T09:58:23.329Z"
