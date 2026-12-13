@@ -1897,7 +1897,22 @@ const I18N = {
 
 const PATCH_NOTES = [
   {
-    ver: 'v1.8.2', date: '2026.12.13', latest: true,
+    ver: 'v1.8.3', date: '2026.12.13', latest: true,
+    ko: [
+      '이제 소절 차례가 되면 그 줄이 왼쪽에서 오른쪽으로 쭉 차오릅니다. 노래가 흘러가는 만큼 몇 초에 걸쳐 천천히 밝아지던 방식을 걷어내고, 줄이 바뀌는 순간부터 약 0.4~0.6초 만에 한 번 쫙 지나가요. 짧은 줄은 조금 빠르게, 긴 줄은 조금 여유 있게 지나가고, 다 차오른 뒤에는 그 줄이 끝날 때까지 밝게 그대로 남습니다.',
+      '한 글자씩 툭툭 켜지지 않고 약 세 글자 폭의 부드러운 빛 경계가 지나가서 노래방처럼 자연스럽게 차오릅니다. 아직 차례가 안 온 줄은 반투명하게 기다려요.',
+      '일시정지했거나 재생 위치를 옮겼을 때는 그 줄이 곧바로 모두 밝혀져서 어디를 부르는지 바로 보입니다.',
+      'Thirsty (future house remix)에서 ‘날 (봐)’와 ‘깊은 그 눈빛이 궁금해지면’ 두 줄을 0.5초씩 뒤로 밀었어요. 이제 소리와 정확히 맞아떨어집니다.'
+    ],
+    en: [
+      'When a line’s turn comes, the whole line now floods in from left to right. Instead of lighting up slowly over the seconds it is sung, the line crosses in about 0.4–0.6 seconds from the moment it becomes the current line — short lines a little quicker, long ones a little more gently — and then stays lit until the next line.',
+      'The characters no longer switch on one by one: a soft band of light about three characters wide travels across, so the line rises like a karaoke screen. Lines still to come wait dimmed.',
+      'Paused or after seeking, the current line is lit straight away, so you can see at a glance where it is.',
+      'In Thirsty (future house remix), “날 (봐)” and “깊은 그 눈빛이 궁금해지면” moved back by half a second each, so they now land exactly on the vocal.'
+    ]
+  },
+  {
+    ver: 'v1.8.2', date: '2026.12.13', latest: false,
     ko: [
       '가사가 한 글자씩 툭툭 켜지던 걸 걷어냈어요. 이제 노래방처럼 부드러운 빛이 왼쪽에서 오른쪽으로 쫘라락 흐릅니다. 지금 부르는 소리 뒤로 약 세 글자 폭의 은은한 경계가 함께 지나가고, 아직 부르지 않은 글자는 반투명하게 기다려요. 한 줄이 길어서 여러 줄로 넘어가도 끊김 없이 이어집니다.',
       '영어 가사와 한글 가사가 이제 같은 폰트로 보여요. 한 줄 안에 영어와 한국어가 섞여 있어도 글자 모양과 굵기가 같아서 훨씬 매끄럽습니다.',
@@ -3580,14 +3595,14 @@ function onLyricsUserScroll() {
 }
 
 /* ---------- the sweep ----------
-   The line is sung as one continuous wash instead of a character popping after
-   a character. A soft edge, about three and a half characters wide, travels
-   along the line with the voice: each character fades from 0.38 to 1 while the
-   edge crosses it, so the light arrives like a karaoke fade and never snaps.
-   The edge is placed in characters rather than seconds, so a line sung slowly
-   and a line rapped fast sweep the same way, and a line that wraps onto several
-   rows is no different. Only the active line is touched, only characters the
-   edge is crossing are written, and nothing here reads layout. */
+   A line becomes lit the moment its turn comes, not slowly over the seconds it
+   is sung. When a new line takes over, a soft edge about three and a half
+   characters wide runs once from left to right across the whole line in a
+   little under half a second: each character fades from 0.38 to 1 as the edge
+   crosses it, so the light still arrives like a karaoke fade and never snaps,
+   and then the line simply stays lit until the next one. Only the active line
+   is touched, only characters the edge is crossing are written, nothing here
+   reads layout, and once the sweep is over the line is left alone entirely. */
 const LYR_FEATHER = 3.5;      /* width of the travelling edge, in characters */
 const LYR_DIM = 0.38;         /* where a character waits before the edge arrives */
 const LYR_SWEEP_MS = 33;      /* the sweep redraws at ~30fps, not every frame */
@@ -3607,11 +3622,14 @@ function clearLineChars(line) {
 function updateLineChars(force) {
   const idx = state.lyricIdx;
   const line = lyrModel && idx >= 0 && idx < lyrModel.length ? lyrModel[idx] : null;
-  if (!line || line.interlude || !line.els || !line.at) return;
-  const at = line.at, els = line.els, n = at.length;
+  if (!line || line.interlude || !line.els) return;
+  const els = line.els, n = els.length;
   if (!n) return;
   if (!line.op || line.op.length !== n) { line.op = new Float32Array(n); line.op.fill(-1); }
   const op = line.op;
+  /* the sweep has already run across this line: it stays lit until the line
+     ends, so nothing is written for the rest of its turn */
+  if (line.ci >= n) return;
   /* the sweep is drawn at about 30fps: on the phone a character that fades in
      steps of a few hundredths of an opacity is indistinguishable from one
      redrawn every frame, and half the work leaves the main thread to the sound */
@@ -3619,30 +3637,20 @@ function updateLineChars(force) {
   if (!force && now - lyrSweepAt < LYR_SWEEP_MS) return;
   lyrSweepAt = now;
 
-  /* where the voice is, counted in characters: 0 at the first character's
-     moment, n once the last one has been sung, negative before the line starts */
-  const pos = state.pos;
+  /* how far the light has crossed the line, counted in characters: the line's
+     own turn starts the clock and the whole line is crossed in a little under
+     half a second (0.38s for a short line, 0.65s for a long one), so the line
+     lights as soon as it is its turn instead of pacing across line.end - line.t.
+     The edge starts just before the first character, so that one fades in too. */
   let ci;
-  if (pos < at[0]) {
-    const gap = n > 1 && at[1] > at[0] ? at[1] - at[0] : Math.max(0.05, (line.end - line.t) / n);
-    ci = Math.max(-LYR_FEATHER - 1, (pos - at[0]) / gap);
-  } else if (pos >= at[n - 1]) {
-    ci = n;
+  if (!state.playing) {
+    ci = n;                       /* paused or scrubbed: the line is simply lit */
   } else {
-    let lo = 0, hi = n - 1;
-    while (hi - lo > 1) {
-      const mid = (lo + hi) >> 1;
-      if (at[mid] <= pos) lo = mid; else hi = mid;
-    }
-    const gap = at[hi] - at[lo];
-    ci = lo + (gap > 0 ? Math.min(1, (pos - at[lo]) / gap) : 1);
-  }
-  /* a jump back — a seek, or a scrub on the bar — leaves characters ahead of the
-     voice already lit, so the line is wiped and painted again from the new spot */
-  if (line.ci == null || ci < line.ci - (force ? 0.02 : 0.25)) {
-    for (let k = 0; k < n; k++) {
-      if (op[k] !== -1) { const el = els[k]; if (el) el.style.opacity = ''; op[k] = -1; }
-    }
+    if (!line.sweepAt) line.sweepAt = now;
+    const dur = Math.min(0.65, Math.max(0.38, n * 0.024));
+    const elapsed = (now - line.sweepAt) / 1000;
+    const p = Math.min(1, Math.max(0, elapsed / dur));
+    ci = -LYR_FEATHER * (1 - p) + n * p;
   }
   line.ci = ci;
 
@@ -3658,7 +3666,7 @@ function updateLineChars(force) {
     const el = els[k];
     if (el) el.style.opacity = v > 0.9985 ? '1' : v.toFixed(3);
   }
-  /* everything behind the edge is sung, everything ahead of it still waits */
+  /* everything behind the edge is lit, everything ahead of it still waits */
   for (let k = 0; k < z0; k++) {
     if (op[k] !== 1) { const el = els[k]; if (el) el.style.opacity = '1'; op[k] = 1; }
   }
@@ -3685,7 +3693,11 @@ function setActiveLine(idx, force) {
   if (box) box.classList.toggle('is-preroll', idx < 0);
   if (prev >= 0 && prev !== idx && lyrModel && lyrModel[prev]) clearLineChars(lyrModel[prev]);
   const line = idx >= 0 && lyrModel ? lyrModel[idx] : null;
-  if (line) clearLineChars(line);       /* a line starts unlit and fills as it is sung */
+  if (line) {
+    clearLineChars(line);       /* a line starts unlit and fills as it is sung */
+    /* the line's turn has come: the sweep across it starts now */
+    if (prev !== idx || !line.sweepAt) line.sweepAt = performance.now();
+  }
   updateLineChars(true);
   if (!lyrPaused && line) centerLine(idx, !!force);
 }
@@ -3757,7 +3769,7 @@ function buildLyricModel(lines, dur) {
     const t = Number(lines[i][0]) || 0;
     const next = i + 1 < lines.length ? Number(lines[i + 1][0]) || 0 : 0;
     const raw = String(lines[i][1] == null ? '' : lines[i][1]);
-    const line = { t: t, end: 0, raw: raw, interlude: LYR_INTERLUDE.test(raw), plain: null, at: null, els: null };
+    const line = { t: t, end: 0, raw: raw, interlude: LYR_INTERLUDE.test(raw), plain: null, at: null, els: null, sweepAt: 0, ci: null, op: null };
     const end = next > t + 0.2 ? next : (dur > t + 0.6 ? dur : t + 4);
     line.end = Math.max(end, t + 0.6);
     if (!line.interlude) {
