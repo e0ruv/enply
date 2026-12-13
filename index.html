@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>ENPLY | enp's playlist</title>
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
@@ -17,13 +17,20 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- the lyrics font: Pretendard is one family for Latin and Hangul, so a line that
+     mixes English and Korean keeps a single set of shapes and one weight -->
+<link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet" crossorigin>
 <style>
 /* ============ 1. base ============ */
 *,*::before,*::after{box-sizing:border-box}
-html,body{height:100%}
+html,body{height:100%;touch-action:manipulation}
+button,a,label,summary,input,select,textarea,.lyric,.lc,.pbtn,.mact,.nav-item,.chip,.filter,[data-act]{touch-action:manipulation}
 body{
   margin:0;overflow:hidden;background:#0B0617;color:#fff;
   font-family:'Montserrat','Apple SD Gothic Neo',-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;
+  /* a double tap is a double tap, not a zoom: it stays on every element, from the
+     player buttons to a lyric line, while panning and pinching work as before */
+  touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%;
   -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;
 }
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
@@ -516,6 +523,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;heigh
    is what made iPhone stutter. */
 .lyric{
   font-size:clamp(25px,2.5vw,40px);line-height:1.33;font-weight:800;letter-spacing:-.022em;
+  font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;
   color:#fff;opacity:.40;
   transition:color .5s cubic-bezier(.22,.61,.36,1),opacity .45s ease,transform .55s cubic-bezier(.22,1,.36,1);
   cursor:pointer;text-align:left;transform-origin:left center;
@@ -525,13 +533,15 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;heigh
 .lyric:focus-visible{outline:2px solid rgba(196,181,253,.6);outline-offset:6px;border-radius:6px}
 .lyric.is-near{opacity:.55}
 .lyric.is-far{opacity:.22}
-.lyric.is-active{color:#fff;opacity:1;transform:scale(1.028);animation:lyrLineIn .52s cubic-bezier(.22,1,.36,1)}
+.lyric.is-active{color:#fff;opacity:1;transform:scale(1.028);text-shadow:0 0 24px rgba(255,255,255,.16);animation:lyrLineIn .52s cubic-bezier(.22,1,.36,1)}
 @keyframes lyrLineIn{from{transform:scale(1.012) translateY(5px)}to{transform:scale(1.028) translateY(0)}}
-/* the line fills one character at a time, each easing in over .3s, so it arrives
-   from the left like a wave; only the characters that just passed are touched */
-.lc{display:inline;opacity:1;transition:opacity .3s ease}
-.lyric.is-active .lc{opacity:.45}
-.lyric.is-active .lc.on{opacity:1;text-shadow:0 0 20px rgba(255,255,255,.26)}
+/* the line lights as one continuous sweep, not one character after another:
+   JS gives every character its own opacity from audio.currentTime, so a soft
+   edge about three characters wide travels along the words. No transition lives
+   here anymore — a transition per character is exactly what made each one step
+   on its own and the line feel notchy. */
+.lc{display:inline;opacity:1}
+.lyric.is-active .lc{opacity:.38}
 .lyric.is-interlude{display:flex;align-items:center;gap:.34em;min-height:1.33em;opacity:.55;cursor:pointer}
 .lyric.is-interlude.is-active{opacity:1}
 .lyric.is-interlude:hover{opacity:.9}
@@ -1882,7 +1892,20 @@ const I18N = {
 
 const PATCH_NOTES = [
   {
-    ver: 'v1.8.1', date: '2026.12.12', latest: true,
+    ver: 'v1.8.2', date: '2026.12.13', latest: true,
+    ko: [
+      '가사가 한 글자씩 툭툭 켜지던 걸 걷어냈어요. 이제 노래방처럼 부드러운 빛이 왼쪽에서 오른쪽으로 쫘라락 흐릅니다. 지금 부르는 소리 뒤로 약 세 글자 폭의 은은한 경계가 함께 지나가고, 아직 부르지 않은 글자는 반투명하게 기다려요. 한 줄이 길어서 여러 줄로 넘어가도 끊김 없이 이어집니다.',
+      '영어 가사와 한글 가사가 이제 같은 폰트로 보여요. 한 줄 안에 영어와 한국어가 섞여 있어도 글자 모양과 굵기가 같아서 훨씬 매끄럽습니다.',
+      '아이폰에서 화면을 두 번 톡톡 누를 때 확대되던 동작을 막았어요. 재생 버튼이나 가사를 두 번 눌러도 화면 크기는 그대로이고, 세로 스크롤과 가사 따라가기는 예전처럼 부드럽게 동작합니다.'
+    ],
+    en: [
+      'The lyrics no longer switch on one character at a time. A soft band of light now travels across the line from left to right, like a karaoke screen: a gentle edge about three characters wide moves with the voice, and the words still to be sung wait dimmed. A line long enough to wrap keeps flowing without a break.',
+      'English and Korean lyrics now share one typeface, so a line that mixes them keeps the same shapes and weight throughout.',
+      'Double-tapping on iPhone no longer zooms the screen. Tapping the player or a lyric line twice leaves the page at the same size, and vertical scrolling and lyric following work just as before.'
+    ]
+  },
+  {
+    ver: 'v1.8.1', date: '2026.12.12', latest: false,
     ko: [
       '재생 중인 가사가 애플뮤직처럼 한 글자씩 물 흐르듯 밝아져요. 아직 부르지 않은 글자는 반투명하게 남아 있다가 노래에 맞춰 왼쪽부터 차례로 차오릅니다.',
       '노래가 시작되기 전 전주에서는 어떤 가사도 켜지지 않아요. 맨 위 점 세 개가 잠깐 맥동하다가, 첫 소절 타이밍에 첫 줄이 처음으로 밝아집니다.',
@@ -3517,7 +3540,6 @@ let lyrNodes = [];       /* the .lyric elements of the track on screen */
 let lyrGeom = [];        /* { top, h } of every line inside the column, measured once */
 let lyrBoxH = 0;         /* the column height those numbers belong to */
 let lyrModel = null;     /* per line: when it starts and ends, its characters, when each lights */
-let lyrLit = -1;         /* how many characters of the active line have lit so far */
 function stopLyrScroll() { if (lyrRAF) { cancelAnimationFrame(lyrRAF); lyrRAF = 0; } }
 function scrollLyricsTo(top, instant) {
   const box = $('#lvLyrics');
@@ -3602,33 +3624,84 @@ function onLyricsUserScroll() {
   pauseLyricsFollow();
 }
 
+/* ---------- the sweep ----------
+   The line is sung as one continuous wash instead of a character popping after
+   a character. A soft edge, about three and a half characters wide, travels
+   along the line with the voice: each character fades from 0.38 to 1 while the
+   edge crosses it, so the light arrives like a karaoke fade and never snaps.
+   The edge is placed in characters rather than seconds, so a line sung slowly
+   and a line rapped fast sweep the same way, and a line that wraps onto several
+   rows is no different. Only the active line is touched, only characters the
+   edge is crossing are written, and nothing here reads layout. */
+const LYR_FEATHER = 3.5;      /* width of the travelling edge, in characters */
+const LYR_DIM = 0.38;         /* where a character waits before the edge arrives */
+
 function clearLineChars(line) {
   if (!line || !line.els) return;
-  for (let k = 0; k < line.els.length; k++) {
-    const el = line.els[k];
-    if (el && el.classList.contains('on')) el.classList.remove('on');
+  const els = line.els;
+  for (let k = 0; k < els.length; k++) {
+    const el = els[k];
+    if (el) el.style.opacity = '';
   }
+  if (line.op) line.op.fill(-1);
+  line.ci = null;
 }
 
-/* how much of the line has been sung: characters whose moment has passed light
-   up, the rest wait at a third. The DOM is touched only for the characters that
-   just crossed, so a frame with no crossing costs nothing at all. */
 function updateLineChars(force) {
   const idx = state.lyricIdx;
-  const line = lyrModel && idx >= 0 ? lyrModel[idx] : null;
-  if (!line || line.interlude || !line.els) return;
-  const at = line.at;
-  let lit = 0;
-  if (state.pos >= line.t) {
-    while (lit < at.length && at[lit] <= state.pos + 0.02) lit++;
+  const line = lyrModel && idx >= 0 && idx < lyrModel.length ? lyrModel[idx] : null;
+  if (!line || line.interlude || !line.els || !line.at) return;
+  const at = line.at, els = line.els, n = at.length;
+  if (!n) return;
+  if (!line.op || line.op.length !== n) { line.op = new Float32Array(n); line.op.fill(-1); }
+  const op = line.op;
+
+  /* where the voice is, counted in characters: 0 at the first character's
+     moment, n once the last one has been sung, negative before the line starts */
+  const pos = state.pos;
+  let ci;
+  if (pos < at[0]) {
+    const gap = n > 1 && at[1] > at[0] ? at[1] - at[0] : Math.max(0.05, (line.end - line.t) / n);
+    ci = Math.max(-LYR_FEATHER - 1, (pos - at[0]) / gap);
+  } else if (pos >= at[n - 1]) {
+    ci = n;
+  } else {
+    let lo = 0, hi = n - 1;
+    while (hi - lo > 1) {
+      const mid = (lo + hi) >> 1;
+      if (at[mid] <= pos) lo = mid; else hi = mid;
+    }
+    const gap = at[hi] - at[lo];
+    ci = lo + (gap > 0 ? Math.min(1, (pos - at[lo]) / gap) : 1);
   }
-  if (!force && lit === lyrLit) return;
-  if (force || lit < lyrLit) { clearLineChars(line); lyrLit = 0; }
-  for (let k = lyrLit; k < lit; k++) {
-    const el = line.els[k];
-    if (el) el.classList.add('on');
+  /* a jump back — a seek, or a scrub on the bar — leaves characters ahead of the
+     voice already lit, so the line is wiped and painted again from the new spot */
+  if (line.ci == null || ci < line.ci - (force ? 0.02 : 0.25)) {
+    for (let k = 0; k < n; k++) {
+      if (op[k] !== -1) { const el = els[k]; if (el) el.style.opacity = ''; op[k] = -1; }
+    }
   }
-  lyrLit = lit;
+  line.ci = ci;
+
+  /* the characters the edge is crossing right now */
+  const z0 = Math.max(0, Math.floor(ci) + 1);
+  const z1 = Math.min(n, Math.ceil(ci + LYR_FEATHER));
+  for (let k = z0; k < z1; k++) {
+    let p = (ci - k + LYR_FEATHER) / LYR_FEATHER;
+    if (!(p > 0)) p = 0; else if (p > 1) p = 1;
+    const v = LYR_DIM + (1 - LYR_DIM) * (p * p * (3 - 2 * p));   /* smoothstep: no start, no stop */
+    if (Math.abs(v - op[k]) < 0.003) continue;
+    op[k] = v;
+    const el = els[k];
+    if (el) el.style.opacity = v > 0.9985 ? '1' : v.toFixed(3);
+  }
+  /* everything behind the edge is sung, everything ahead of it still waits */
+  for (let k = 0; k < z0; k++) {
+    if (op[k] !== 1) { const el = els[k]; if (el) el.style.opacity = '1'; op[k] = 1; }
+  }
+  for (let k = z1; k < n; k++) {
+    if (op[k] !== 0) { const el = els[k]; if (el) el.style.opacity = ''; op[k] = 0; }
+  }
 }
 
 function setActiveLine(idx, force) {
@@ -3650,7 +3723,6 @@ function setActiveLine(idx, force) {
   if (prev >= 0 && prev !== idx && lyrModel && lyrModel[prev]) clearLineChars(lyrModel[prev]);
   const line = idx >= 0 && lyrModel ? lyrModel[idx] : null;
   if (line) clearLineChars(line);       /* a line starts unlit and fills as it is sung */
-  lyrLit = -1;
   updateLineChars(true);
   if (!lyrPaused && line) centerLine(idx, !!force);
 }
@@ -3789,7 +3861,7 @@ function renderLyrics() {
   if (artVideoTrack !== t.id) { artVideoTrack = t.id; setArtVideo(false); }
   syncArtBadge();
   const box = $('#lvLyrics');
-  lyrModel = null; lyrNodes = []; lyrGeom = []; lyrBoxH = 0; lyrLit = -1;
+  lyrModel = null; lyrNodes = []; lyrGeom = []; lyrBoxH = 0;
   if (!t.lyrics || !t.lyrics.length) {
     box.classList.remove('is-preroll');
     box.innerHTML = '<div class="lyric-empty">' + tr('lyrics_empty') + '</div>';
@@ -3817,7 +3889,6 @@ function renderLyrics() {
     line.els = els;
   }
   state.lyricIdx = -2;
-  lyrLit = -1;
   setLyricsFollow(false);
   if (state.lyricsOpen) sizeLyricsPad();
   updateLyricsActive(true);
