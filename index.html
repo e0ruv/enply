@@ -446,9 +446,10 @@ img{display:block}
 @keyframes lvIn{from{opacity:0;transform:scale(.995)}to{opacity:1;transform:none}}
 /* the artwork itself is the backdrop: blown up, softened, and dimmed just enough
    for the lyrics to stay readable — the colours of the cover still come through */
-.lv-bg{position:absolute;inset:-6%;background-size:cover;background-position:center;opacity:.95;transform:translateZ(0);contain:paint}
-/* a cover from another origin cannot be baked — only then does the live blur stay */
-.lv-bg.needs-blur{filter:blur(56px) saturate(160%) brightness(.60)}
+.lv-bg{position:absolute;inset:-6%;background-size:cover;background-position:center;background-repeat:no-repeat;opacity:.95;transform:translate3d(0,0,0);contain:paint;backface-visibility:hidden}
+/* a cover from another origin cannot be baked — only then does a live blur stay,
+   at the same soft strength as the baked one, so the picture still reads */
+.lv-bg.needs-blur{filter:blur(20px) saturate(116%) brightness(.86)}
 .lv-tint{position:absolute;inset:0;background:
   radial-gradient(86% 74% at 8% -2%,var(--cover-glow,rgba(139,92,246,.34)),rgba(0,0,0,0) 70%),
   radial-gradient(130% 86% at 50% -18%,rgba(255,255,255,.10),rgba(255,255,255,0) 62%),
@@ -525,24 +526,20 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;heigh
 .lyric{
   font-size:clamp(25px,2.5vw,40px);line-height:1.33;font-weight:800;letter-spacing:-.022em;
   font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;
-  color:#fff;opacity:.40;
-  transition:color .5s cubic-bezier(.22,.61,.36,1),opacity .45s ease,transform .55s cubic-bezier(.22,1,.36,1);
+  color:#fff;opacity:.34;
+  transition:color .55s cubic-bezier(.22,.61,.36,1),opacity .55s cubic-bezier(.22,.61,.36,1),transform .6s cubic-bezier(.22,1,.36,1);
   cursor:pointer;text-align:left;transform-origin:left center;
   -webkit-user-select:none;user-select:none;overflow-wrap:anywhere;word-break:keep-all;backface-visibility:hidden;
 }
 .lyric:hover{opacity:.92}
 .lyric:focus-visible{outline:2px solid rgba(196,181,253,.6);outline-offset:6px;border-radius:6px}
-.lyric.is-near{opacity:.55}
-.lyric.is-far{opacity:.22}
-.lyric.is-active{color:#fff;opacity:1;transform:scale(1.028);text-shadow:0 0 24px rgba(255,255,255,.16);animation:lyrLineIn .52s cubic-bezier(.22,1,.36,1)}
-@keyframes lyrLineIn{from{transform:scale(1.012) translateY(5px)}to{transform:scale(1.028) translateY(0)}}
-/* the line lights as one continuous sweep, not one character after another:
-   JS gives every character its own opacity from audio.currentTime, so a soft
-   edge about three characters wide travels along the words. No transition lives
-   here anymore — a transition per character is exactly what made each one step
-   on its own and the line feel notchy. */
-.lc{display:inline;opacity:1}
-.lyric.is-active .lc{opacity:.38}
+.lyric.is-near{opacity:.50}
+.lyric.is-far{opacity:.24}
+/* the line being sung simply lights and comes a hair forward; the ones around it
+   step back. The whole change is this one transition on the line itself — no
+   per-character work, no animation that has to be restarted on every line, and
+   nothing repainting while a line is sung. */
+.lyric.is-active{color:#fff;opacity:1;transform:scale(1.024);text-shadow:0 0 24px rgba(255,255,255,.16)}
 .lyric.is-interlude{display:flex;align-items:center;gap:.34em;min-height:1.33em;opacity:.55;cursor:pointer}
 .lyric.is-interlude.is-active{opacity:1}
 .lyric.is-interlude:hover{opacity:.9}
@@ -989,9 +986,9 @@ button:focus-visible,.filter:focus-visible,.chip:focus-visible,.tag:focus-visibl
   .lv.is-lyrics .lv-mlyr-head{display:flex;order:0;align-items:center;gap:10px;width:100%;padding:2px 0 8px}
   .lv.is-lyrics .lyrics{display:flex;order:2;flex:1 1 0;height:0;min-height:0;min-width:0;max-width:100%;margin:4px 0 2px;padding:0 16px 0 2px;gap:24px;mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 86%,transparent 100%);-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 86%,transparent 100%)}
   .lv.is-lyrics .lyric{font-size:clamp(21px,6.1vw,27px);line-height:1.36;text-align:left;transform-origin:left center}
-  /* no glow while the sweep runs on the phone: a 20px text-shadow on every
-     character that changes each frame is a repaint of blurred text 30 times a
-     second, and the dim-to-lit contrast already carries the effect */
+  /* no glow on the phone: a 20px text-shadow over lines that fade in and out
+     costs a blurred-text repaint on every change, and the dim-to-lit contrast
+     already carries the effect */
   .lv .lyric.is-active{text-shadow:none}
   .lv.is-lyrics .lyric-empty{margin-top:16%;font-size:13.5px;text-align:left}
   .lv.is-lyrics .lv-seek{order:3;margin-top:6px}
@@ -1897,7 +1894,20 @@ const I18N = {
 
 const PATCH_NOTES = [
   {
-    ver: 'v1.8.3', date: '2026.12.13', latest: true,
+    ver: 'v1.8.4', date: '2026.12.13', latest: true,
+    ko: [
+      '가사가 글자 단위로 차오르던 효과를 걷어냈어요. 이제 소절이 바뀌는 순간 그 줄만 한 번에 부드럽게 밝아지고 앞뒤 줄은 은은하게 가라앉습니다. 재생 중에 글자를 하나씩 다시 그리지 않아서 아이폰에서 가사 화면이 더 가볍고, 음악도 화면에 밀리지 않아요.',
+      '가사창을 열면 앨범 커버가 뒤에 깨져 보이던 문제를 고쳤어요. 커버의 형태가 그대로 보이도록 배경을 다시 만들고, 사진이 뭉개지지 않을 만큼만 은은하게 흐리게 깔았어요. 위에는 어두운 그라데이션을 살짝 얹어서 가사는 또렷하게 읽힙니다.',
+      'Thirsty (future house remix)에서 ‘날 (봐)’ 줄을 1.3초 뒤로 밀었어요. 이제 소리와 정확히 맞아떨어집니다.'
+    ],
+    en: [
+      'The lyrics no longer fill in letter by letter. When a line’s turn comes it simply lights up in one soft transition while the lines around it settle back. Nothing is redrawn character by character during playback, so the lyrics screen is lighter on iPhone and the music never waits for the picture.',
+      'Opening the lyrics no longer leaves a broken-looking album cover behind the words. The backdrop is rebuilt so the artwork’s own shape still shows through, softened just enough to stay smooth, with a light dark gradient over it to keep every line easy to read.',
+      'In Thirsty (future house remix), “날 (봐)” moved back by 1.3 seconds, so it now lands exactly on the vocal.'
+    ]
+  },
+  {
+    ver: 'v1.8.3', date: '2026.12.13', latest: false,
     ko: [
       '이제 소절 차례가 되면 그 줄이 왼쪽에서 오른쪽으로 쭉 차오릅니다. 노래가 흘러가는 만큼 몇 초에 걸쳐 천천히 밝아지던 방식을 걷어내고, 줄이 바뀌는 순간부터 약 0.4~0.6초 만에 한 번 쫙 지나가요. 짧은 줄은 조금 빠르게, 긴 줄은 조금 여유 있게 지나가고, 다 차오른 뒤에는 그 줄이 끝날 때까지 밝게 그대로 남습니다.',
       '한 글자씩 툭툭 켜지지 않고 약 세 글자 폭의 부드러운 빛 경계가 지나가서 노래방처럼 자연스럽게 차오릅니다. 아직 차례가 안 온 줄은 반투명하게 기다려요.',
@@ -3496,8 +3506,8 @@ function updateProgress() {
    Apple Music model: the line being sung rests at 38% of the column, fully lit,
    and the rest recede in opacity alone. The column follows along while the track
    plays; a hand scroll stops the following for a moment and offers
-   “현재 가사로” to come back. The active line fills in character by character
-   from audio.currentTime, so the words arrive with the voice. */
+   “현재 가사로” to come back. A line turns over in one soft crossfade when its
+   timecode arrives — nothing on the line is redrawn while it is sung. */
 const LYR_ANCHOR = 0.38;         /* where the current line rests (share of the column) */
 const LYR_RESUME_MS = 4000;      /* how long a hand scroll holds the view */
 const LYR_INTERLUDE = /^(?:[.…♪♫♩·\s]+|[([{]?\s*(?:간주|instrumental|interlude|break)\s*[)\]}]?)$/i;
@@ -3505,11 +3515,10 @@ let lyrRAF = 0;
 let lyrAutoUntil = 0;
 let lyrPaused = false;
 let lyrIdleTimer = 0;
-const LYR_TAG = /<(\d{1,2}):(\d{2}(?:\.\d{1,3})?)>/g;   /* enhanced LRC <mm:ss.xx> */
 let lyrNodes = [];       /* the .lyric elements of the track on screen */
 let lyrGeom = [];        /* { top, h } of every line inside the column, measured once */
 let lyrBoxH = 0;         /* the column height those numbers belong to */
-let lyrModel = null;     /* per line: when it starts and ends, its characters, when each lights */
+let lyrModel = null;     /* per line: when it starts, when the next takes over, its words */
 function stopLyrScroll() { if (lyrRAF) { cancelAnimationFrame(lyrRAF); lyrRAF = 0; } }
 function scrollLyricsTo(top, instant) {
   const box = $('#lvLyrics');
@@ -3594,90 +3603,15 @@ function onLyricsUserScroll() {
   pauseLyricsFollow();
 }
 
-/* ---------- the sweep ----------
-   A line becomes lit the moment its turn comes, not slowly over the seconds it
-   is sung. When a new line takes over, a soft edge about three and a half
-   characters wide runs once from left to right across the whole line in a
-   little under half a second: each character fades from 0.38 to 1 as the edge
-   crosses it, so the light still arrives like a karaoke fade and never snaps,
-   and then the line simply stays lit until the next one. Only the active line
-   is touched, only characters the edge is crossing are written, nothing here
-   reads layout, and once the sweep is over the line is left alone entirely. */
-const LYR_FEATHER = 3.5;      /* width of the travelling edge, in characters */
-const LYR_DIM = 0.38;         /* where a character waits before the edge arrives */
-const LYR_SWEEP_MS = 33;      /* the sweep redraws at ~30fps, not every frame */
-let lyrSweepAt = 0;
-
-function clearLineChars(line) {
-  if (!line || !line.els) return;
-  const els = line.els;
-  for (let k = 0; k < els.length; k++) {
-    const el = els[k];
-    if (el) el.style.opacity = '';
-  }
-  if (line.op) line.op.fill(-1);
-  line.ci = null;
-}
-
-function updateLineChars(force) {
-  const idx = state.lyricIdx;
-  const line = lyrModel && idx >= 0 && idx < lyrModel.length ? lyrModel[idx] : null;
-  if (!line || line.interlude || !line.els) return;
-  const els = line.els, n = els.length;
-  if (!n) return;
-  if (!line.op || line.op.length !== n) { line.op = new Float32Array(n); line.op.fill(-1); }
-  const op = line.op;
-  /* the sweep has already run across this line: it stays lit until the line
-     ends, so nothing is written for the rest of its turn */
-  if (line.ci >= n) return;
-  /* the sweep is drawn at about 30fps: on the phone a character that fades in
-     steps of a few hundredths of an opacity is indistinguishable from one
-     redrawn every frame, and half the work leaves the main thread to the sound */
-  const now = performance.now();
-  if (!force && now - lyrSweepAt < LYR_SWEEP_MS) return;
-  lyrSweepAt = now;
-
-  /* how far the light has crossed the line, counted in characters: the line's
-     own turn starts the clock and the whole line is crossed in a little under
-     half a second (0.38s for a short line, 0.65s for a long one), so the line
-     lights as soon as it is its turn instead of pacing across line.end - line.t.
-     The edge starts just before the first character, so that one fades in too. */
-  let ci;
-  if (!state.playing) {
-    ci = n;                       /* paused or scrubbed: the line is simply lit */
-  } else {
-    if (!line.sweepAt) line.sweepAt = now;
-    const dur = Math.min(0.65, Math.max(0.38, n * 0.024));
-    const elapsed = (now - line.sweepAt) / 1000;
-    const p = Math.min(1, Math.max(0, elapsed / dur));
-    ci = -LYR_FEATHER * (1 - p) + n * p;
-  }
-  line.ci = ci;
-
-  /* the characters the edge is crossing right now */
-  const z0 = Math.max(0, Math.floor(ci) + 1);
-  const z1 = Math.min(n, Math.ceil(ci + LYR_FEATHER));
-  for (let k = z0; k < z1; k++) {
-    let p = (ci - k + LYR_FEATHER) / LYR_FEATHER;
-    if (!(p > 0)) p = 0; else if (p > 1) p = 1;
-    const v = LYR_DIM + (1 - LYR_DIM) * (p * p * (3 - 2 * p));   /* smoothstep: no start, no stop */
-    if (Math.abs(v - op[k]) < 0.003) continue;
-    op[k] = v;
-    const el = els[k];
-    if (el) el.style.opacity = v > 0.9985 ? '1' : v.toFixed(3);
-  }
-  /* everything behind the edge is lit, everything ahead of it still waits */
-  for (let k = 0; k < z0; k++) {
-    if (op[k] !== 1) { const el = els[k]; if (el) el.style.opacity = '1'; op[k] = 1; }
-  }
-  for (let k = z1; k < n; k++) {
-    if (op[k] !== 0) { const el = els[k]; if (el) el.style.opacity = ''; op[k] = 0; }
-  }
-}
+/* ---------- the line transition ----------
+   A line becomes the current line the moment its timecode arrives, and the one
+   before it steps back. Nothing is written per character and nothing runs while
+   a line is being sung: the change is a single CSS transition on .lyric
+   (opacity, colour, a hair of scale), so the phone has no work to do between
+   lines and the sound never fights the picture. */
 
 function setActiveLine(idx, force) {
   const box = $('#lvLyrics');
-  const prev = state.lyricIdx;
   state.lyricIdx = idx;
   for (let i = 0; i < lyrNodes.length; i++) {
     const n = lyrNodes[i];
@@ -3691,15 +3625,9 @@ function setActiveLine(idx, force) {
     else n.removeAttribute('aria-current');
   }
   if (box) box.classList.toggle('is-preroll', idx < 0);
-  if (prev >= 0 && prev !== idx && lyrModel && lyrModel[prev]) clearLineChars(lyrModel[prev]);
-  const line = idx >= 0 && lyrModel ? lyrModel[idx] : null;
-  if (line) {
-    clearLineChars(line);       /* a line starts unlit and fills as it is sung */
-    /* the line's turn has come: the sweep across it starts now */
-    if (prev !== idx || !line.sweepAt) line.sweepAt = performance.now();
-  }
-  updateLineChars(true);
-  if (!lyrPaused && line) centerLine(idx, !!force);
+  /* the column only moves when the line actually changes — a hand scroll or a
+     paused frame never asks for a new measurement */
+  if (!lyrPaused && idx >= 0) centerLine(idx, !!force);
 }
 
 function updateLyricsActive(force) {
@@ -3712,7 +3640,6 @@ function updateLyricsActive(force) {
     if (model[i].t <= t + 0.06) idx = i; else break;
   }
   if (force || idx !== state.lyricIdx) setActiveLine(idx, force);
-  else updateLineChars(!!force);   /* a seek while paused must not wait for a frame */
 }
 
 /* take the position straight from the audio element, then re-mark the line */
@@ -3760,47 +3687,22 @@ function setCoverGlow(src) {
   img.src = src;
 }
 
-/* every line keeps the characters it prints (spaces too, so the sweep keeps the
-   pace of the sentence) and the moment each one should light. Enhanced LRC word
-   tags set those moments exactly; plain LRC shares the line out across them. */
+/* each line keeps only what the screen needs: when it starts, when the next one
+   takes over, the words it prints, and whether it is an instrumental break.
+   Enhanced LRC <mm:ss.xx> word tags are dropped from the printed text. */
 function buildLyricModel(lines, dur) {
   const out = [];
   for (let i = 0; i < lines.length; i++) {
     const t = Number(lines[i][0]) || 0;
     const next = i + 1 < lines.length ? Number(lines[i + 1][0]) || 0 : 0;
     const raw = String(lines[i][1] == null ? '' : lines[i][1]);
-    const line = { t: t, end: 0, raw: raw, interlude: LYR_INTERLUDE.test(raw), plain: null, at: null, els: null, sweepAt: 0, ci: null, op: null };
     const end = next > t + 0.2 ? next : (dur > t + 0.6 ? dur : t + 4);
-    line.end = Math.max(end, t + 0.6);
-    if (!line.interlude) {
-      const plain = [];
-      const stamp = [];
-      let pending = -1;
-      let tagged = false;
-      let last = 0;
-      let m;
-      LYR_TAG.lastIndex = 0;
-      while ((m = LYR_TAG.exec(raw))) {
-        const at = (parseInt(m[1], 10) || 0) * 60 + (parseFloat(m[2]) || 0);
-        const chunk = raw.slice(last, m.index);
-        for (let k = 0; k < chunk.length; k++) { plain.push(chunk[k]); stamp.push(pending); }
-        pending = at;
-        tagged = true;
-        last = LYR_TAG.lastIndex;
-      }
-      const rest = raw.slice(last);
-      for (let k = 0; k < rest.length; k++) { plain.push(rest[k]); stamp.push(pending); }
-      const n = plain.length;
-      const at = new Array(n);
-      const span = Math.max(0.4, line.end - t);
-      for (let k = 0; k < n; k++) {
-        at[k] = (tagged && stamp[k] >= 0) ? stamp[k] : t + span * (k + 1) / n;
-        if (k && at[k] < at[k - 1]) at[k] = at[k - 1];
-      }
-      line.plain = plain;
-      line.at = at;
-    }
-    out.push(line);
+    out.push({
+      t: t,
+      end: Math.max(end, t + 0.6),
+      text: raw.replace(/<(\d{1,2}):(\d{2}(?:\.\d{1,3})?)>/g, ''),
+      interlude: LYR_INTERLUDE.test(raw)
+    });
   }
   return out;
 }
@@ -3810,13 +3712,9 @@ function lyricHTML(line, i) {
   const head = '<div class="lyric' + (inter ? ' is-interlude' : '') + '" data-act="lyric-seek" data-t="' + (line.t || 0) + '" data-i="' + i + '"' +
     (inter ? ' aria-label="' + esc(tr('lyrics_interlude')) + '"' : '') + '>';
   if (inter) return head + '<span class="ldot" aria-hidden="true"></span><span class="ldot" aria-hidden="true"></span><span class="ldot" aria-hidden="true"></span></div>';
-  let html = '';
-  const plain = line.plain;
-  for (let k = 0; k < plain.length; k++) {
-    const ch = plain[k];
-    html += /\s/.test(ch) ? ' ' : '<span class="lc">' + esc(ch) + '</span>';
-  }
-  return head + html + '</div>';
+  /* one text node per line: the browser lays the words out once, and the line
+     transition is a paint of opacity rather than a rewrite of every character */
+  return head + esc(line.text) + '</div>';
 }
 
 function renderLyrics() {
@@ -3847,22 +3745,6 @@ function renderLyrics() {
   box.innerHTML = (lyrModel[0].t > 2 ? '<div class="lyr-intro" aria-hidden="true"><span></span><span></span><span></span></div>' : '') +
     lyrModel.map(lyricHTML).join('');
   lyrNodes = $$('#lvLyrics .lyric');
-  /* each line keeps its characters in order; a space prints nothing, so it keeps
-     no element and only holds its place in the timing */
-  for (let i = 0; i < lyrNodes.length; i++) {
-    const line = lyrModel[i];
-    if (!line || line.interlude) continue;
-    const els = new Array(line.plain.length);
-    const kids = lyrNodes[i].querySelectorAll('.lc');
-    let k = 0;
-    for (let j = 0; j < kids.length; j++) {
-      while (k < line.plain.length && /\s/.test(line.plain[k])) k++;
-      if (k >= line.plain.length) break;
-      els[k] = kids[j];
-      k++;
-    }
-    line.els = els;
-  }
   state.lyricIdx = -2;
   setLyricsFollow(false);
   if (state.lyricsOpen) sizeLyricsPad();
@@ -3870,11 +3752,106 @@ function renderLyrics() {
 }
 
 /* ---------- the backdrop of Now Playing ----------
-   The cover used to be painted across the whole screen behind a live blur of
-   46–64px, re-rastered while the lyrics scrolled. It is now baked once, when the
-   track changes, into a small blurred picture that is simply stretched: no
-   filter is left on screen while anything moves. */
+   The cover stays a picture: the shape of the artwork still reads behind the
+   lyrics, softened just enough to sit back and lit dimly enough to stay out of
+   the words' way. It is baked once, when the track changes, into a 640px square
+   that is blurred properly in JS — three passes of a box filter, which is a
+   Gaussian to the eye and behaves the same on every phone — then graded and
+   encoded. The old backdrop was a 24px thumbnail stretched to 160px and saved as
+   JPEG, so an iPhone blew it up sixteen times over and showed its 8×8 blocks and
+   banding; this one is close to 1:1 with the screen, so there is nothing left to
+   break. Nothing is filtered live either: the layer is a still picture on its own
+   compositor layer, so scrolling the lyrics never re-rasters it. */
 const lvBgCache = {};
+const LV_BG_PX = 640;        /* the baked square, in pixels */
+const LV_BG_SIGMA = 7;       /* ≈ blur(10px) once the square fills a phone screen */
+const LV_BG_OVER = 1.18;     /* drawn oversize so the blur never reaches the edge */
+const LV_BG_SAT = 1.12;      /* a touch more colour than the cover had */
+const LV_BG_LIGHT = 0.90;    /* a touch less light, so white lyrics stay readable */
+
+/* one separable box pass, run three times: the kernel is flat and edge-clamped,
+   so no dark fringe creeps in from the sides of the picture */
+function lvBoxBlur(buf, w, h, r) {
+  const tmp = new Float32Array(buf.length);
+  const inv = 1 / (2 * r + 1);
+  for (let pass = 0; pass < 3; pass++) {
+    for (let y = 0; y < h; y++) {
+      const base = y * w * 3;
+      let a0 = 0, a1 = 0, a2 = 0;
+      for (let k = -r; k <= r; k++) {
+        const p = base + (k < 0 ? 0 : k > w - 1 ? w - 1 : k) * 3;
+        a0 += buf[p]; a1 += buf[p + 1]; a2 += buf[p + 2];
+      }
+      for (let x = 0; x < w; x++) {
+        const p = base + x * 3;
+        tmp[p] = a0 * inv; tmp[p + 1] = a1 * inv; tmp[p + 2] = a2 * inv;
+        const xa = x + r + 1 > w - 1 ? w - 1 : x + r + 1;
+        const xr = x - r < 0 ? 0 : x - r;
+        const pa = base + xa * 3, pr = base + xr * 3;
+        a0 += buf[pa] - buf[pr]; a1 += buf[pa + 1] - buf[pr + 1]; a2 += buf[pa + 2] - buf[pr + 2];
+      }
+    }
+    for (let x = 0; x < w; x++) {
+      const col = x * 3, step = w * 3;
+      let a0 = 0, a1 = 0, a2 = 0;
+      for (let k = -r; k <= r; k++) {
+        const p = col + (k < 0 ? 0 : k > h - 1 ? h - 1 : k) * step;
+        a0 += tmp[p]; a1 += tmp[p + 1]; a2 += tmp[p + 2];
+      }
+      for (let y = 0; y < h; y++) {
+        const p = col + y * step;
+        buf[p] = a0 * inv; buf[p + 1] = a1 * inv; buf[p + 2] = a2 * inv;
+        const ya = y + r + 1 > h - 1 ? h - 1 : y + r + 1;
+        const yr = y - r < 0 ? 0 : y - r;
+        const pa = col + ya * step, pr = col + yr * step;
+        a0 += tmp[pa] - tmp[pr]; a1 += tmp[pa + 1] - tmp[pr + 1]; a2 += tmp[pa + 2] - tmp[pr + 2];
+      }
+    }
+  }
+}
+
+function bakeLyricsBackdrop(img) {
+  const S = LV_BG_PX;
+  const c = document.createElement('canvas');
+  c.width = S; c.height = S;
+  const g = c.getContext('2d');
+  if (!g) return '';
+  const sw = img.naturalWidth || img.width || S;
+  const sh = img.naturalHeight || img.height || S;
+  const k = Math.max(S / sw, S / sh) * LV_BG_OVER;
+  const dw = sw * k, dh = sh * k;
+  g.imageSmoothingEnabled = true;
+  if ('imageSmoothingQuality' in g) g.imageSmoothingQuality = 'high';
+  g.drawImage(img, (S - dw) / 2, (S - dh) / 2, dw, dh);
+  const d = g.getImageData(0, 0, S, S);
+  const px = d.data;
+  const buf = new Float32Array(S * S * 3);
+  for (let i = 0, j = 0; i < px.length; i += 4, j += 3) {
+    buf[j] = px[i]; buf[j + 1] = px[i + 1]; buf[j + 2] = px[i + 2];
+  }
+  /* three box passes of radius r ≈ σ: r² + r = σ² */
+  const r = Math.max(1, Math.round((Math.sqrt(1 + 4 * LV_BG_SIGMA * LV_BG_SIGMA) - 1) / 2));
+  lvBoxBlur(buf, S, S, r);
+  for (let i = 0, j = 0; i < px.length; i += 4, j += 3) {
+    const lum = buf[j] * 0.299 + buf[j + 1] * 0.587 + buf[j + 2] * 0.114;
+    for (let ch = 0; ch < 3; ch++) {
+      const v = (lum + (buf[j + ch] - lum) * LV_BG_SAT) * LV_BG_LIGHT;
+      px[i + ch] = v < 0 ? 0 : v > 255 ? 255 : v;
+    }
+    px[i + 3] = 255;
+  }
+  g.putImageData(d, 0, 0);
+  let url = '';
+  /* WebP keeps the soft gradients clean at a fraction of the size; a browser
+     that cannot encode it gets the lossless PNG instead */
+  try {
+    url = c.toDataURL('image/webp', 0.92);
+    if (url.indexOf('data:image/webp') !== 0) url = '';
+  } catch (e) { url = ''; }
+  if (!url) { try { url = c.toDataURL('image/png'); } catch (e) { url = ''; } }
+  return url;
+}
+
 function setLyricsBackdrop(src) {
   const el = $('#lvBg');
   if (!el || !src) return;
@@ -3886,7 +3863,8 @@ function setLyricsBackdrop(src) {
   };
   const live = () => {
     if (el.dataset.src !== src) return;
-    /* the cover cannot be read back — the old live blur stays for this one */
+    /* the cover cannot be read back (another origin, no CORS headers): only then
+       is a live blur left on screen — the same soft amount, done by the GPU */
     el.classList.add('needs-blur');
     el.style.backgroundImage = 'url("' + src + '")';
   };
@@ -3895,47 +3873,15 @@ function setLyricsBackdrop(src) {
   img.onerror = live;
   img.onload = () => {
     let url = '';
-    try {
-      const S = 160, T = 24;
-      const sw = img.naturalWidth || img.width || 640;
-      const sh = img.naturalHeight || img.height || 640;
-      const c = document.createElement('canvas');
-      c.width = S; c.height = S;
-      const g = c.getContext('2d');
-      const tiny = document.createElement('canvas');
-      tiny.width = T; tiny.height = T;
-      const tg = tiny.getContext('2d');
-      if (!g || !tg) { live(); return; }
-      /* cover-fit into 24px: that downscale is the blur, done once */
-      const k = Math.max(T / sw, T / sh);
-      tg.imageSmoothingEnabled = true;
-      tg.drawImage(img, (T - sw * k) / 2, (T - sh * k) / 2, sw * k, sh * k);
-      g.imageSmoothingEnabled = true;
-      if ('imageSmoothingQuality' in g) g.imageSmoothingQuality = 'high';
-      g.drawImage(tiny, 0, 0, T, T, 0, 0, S, S);
-      /* what the filter used to add: a little more colour, a little less light */
-      try {
-        const d = g.getImageData(0, 0, S, S);
-        const px = d.data;
-        for (let i = 0; i < px.length; i += 4) {
-          const r = px[i], gg = px[i + 1], b = px[i + 2];
-          const lum = r * 0.299 + gg * 0.587 + b * 0.114;
-          px[i] = Math.round((lum + (r - lum) * 1.7) * 0.70);
-          px[i + 1] = Math.round((lum + (gg - lum) * 1.7) * 0.70);
-          px[i + 2] = Math.round((lum + (b - lum) * 1.7) * 0.70);
-        }
-        g.putImageData(d, 0, 0);
-      } catch (e) { /* a tinted cover is still a fine backdrop */ }
-      url = c.toDataURL('image/jpeg', 0.82);
-    } catch (e) {
-      live();
-      return;
-    }
+    try { url = bakeLyricsBackdrop(img); } catch (e) { url = ''; }
+    if (!url) { live(); return; }
     lvBgCache[src] = url;
     el.classList.remove('needs-blur');
     paint(url);
   };
   img.decoding = 'async';
+  /* a cover on another origin can be baked only when it lets us read it back */
+  img.crossOrigin = 'anonymous';
   img.src = src;
 }
 
