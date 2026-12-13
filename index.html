@@ -431,7 +431,7 @@ img{display:block}
 .psub span{overflow:hidden;text-overflow:ellipsis}
 .pbar{position:relative;height:4px;border-radius:99px;background:rgba(255,255,255,.14);margin-top:8px;cursor:pointer}
 .pbar::before{content:'';position:absolute;left:0;right:0;top:-7px;bottom:-7px}
-.pbar-fill{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,#a78bfa,#f0abfc);width:0;pointer-events:none;box-shadow:0 0 10px rgba(196,181,253,.45)}
+.pbar-fill{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,#a78bfa,#f0abfc);width:100%;transform:scaleX(0);transform-origin:left center;pointer-events:none;box-shadow:0 0 10px rgba(196,181,253,.45)}
 .pbar-knob{position:absolute;top:50%;width:9px;height:9px;border-radius:50%;background:#fff;transform:translate(-50%,-50%);left:0;opacity:0;transition:opacity .16s;box-shadow:0 0 10px rgba(255,255,255,.6);pointer-events:none}
 .pbar:hover .pbar-knob{opacity:1}
 .pbar:hover .pbar-fill{background:linear-gradient(90deg,#ddd6fe,#f5d0fe)}
@@ -498,7 +498,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;heigh
 .lv-seek{margin-top:20px}
 .lv-track{position:relative;height:6px;border-radius:99px;background:rgba(255,255,255,.16);cursor:pointer}
 .lv-track::before{content:'';position:absolute;inset:-10px 0}
-.lv-fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;background:rgba(255,255,255,.88);box-shadow:0 0 12px rgba(255,255,255,.30);pointer-events:none}
+.lv-fill{position:absolute;left:0;top:0;bottom:0;width:100%;transform:scaleX(0);transform-origin:left center;border-radius:99px;background:rgba(255,255,255,.88);box-shadow:0 0 12px rgba(255,255,255,.30);pointer-events:none}
 .lv-knob{position:absolute;top:50%;left:0;width:13px;height:13px;border-radius:50%;background:#fff;transform:translate(-50%,-50%);box-shadow:0 2px 8px rgba(0,0,0,.4),0 0 10px rgba(255,255,255,.45);pointer-events:none;opacity:0;transition:opacity .18s ease}
 .lv-track:hover .lv-knob,.lv-track.is-drag .lv-knob{opacity:1}
 .lv-times{display:flex;justify-content:space-between;margin-top:9px;font-size:11.5px;color:rgba(255,255,255,.52);font-variant-numeric:tabular-nums;letter-spacing:.005em}
@@ -988,6 +988,10 @@ button:focus-visible,.filter:focus-visible,.chip:focus-visible,.tag:focus-visibl
   .lv.is-lyrics .lv-mlyr-head{display:flex;order:0;align-items:center;gap:10px;width:100%;padding:2px 0 8px}
   .lv.is-lyrics .lyrics{display:flex;order:2;flex:1 1 0;height:0;min-height:0;min-width:0;max-width:100%;margin:4px 0 2px;padding:0 16px 0 2px;gap:24px;mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 86%,transparent 100%);-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 86%,transparent 100%)}
   .lv.is-lyrics .lyric{font-size:clamp(21px,6.1vw,27px);line-height:1.36;text-align:left;transform-origin:left center}
+  /* no glow while the sweep runs on the phone: a 20px text-shadow on every
+     character that changes each frame is a repaint of blurred text 30 times a
+     second, and the dim-to-lit contrast already carries the effect */
+  .lv .lyric.is-active{text-shadow:none}
   .lv.is-lyrics .lyric-empty{margin-top:16%;font-size:13.5px;text-align:left}
   .lv.is-lyrics .lv-seek{order:3;margin-top:6px}
   .lv.is-lyrics .lv-mob-actions{order:4;margin-top:0}
@@ -1896,12 +1900,14 @@ const PATCH_NOTES = [
     ko: [
       '가사가 한 글자씩 툭툭 켜지던 걸 걷어냈어요. 이제 노래방처럼 부드러운 빛이 왼쪽에서 오른쪽으로 쫘라락 흐릅니다. 지금 부르는 소리 뒤로 약 세 글자 폭의 은은한 경계가 함께 지나가고, 아직 부르지 않은 글자는 반투명하게 기다려요. 한 줄이 길어서 여러 줄로 넘어가도 끊김 없이 이어집니다.',
       '영어 가사와 한글 가사가 이제 같은 폰트로 보여요. 한 줄 안에 영어와 한국어가 섞여 있어도 글자 모양과 굵기가 같아서 훨씬 매끄럽습니다.',
-      '아이폰에서 화면을 두 번 톡톡 누를 때 확대되던 동작을 막았어요. 재생 버튼이나 가사를 두 번 눌러도 화면 크기는 그대로이고, 세로 스크롤과 가사 따라가기는 예전처럼 부드럽게 동작합니다.'
+      '아이폰에서 화면을 두 번 톡톡 누를 때 확대되던 동작을 막았어요. 재생 버튼이나 가사를 두 번 눌러도 화면 크기는 그대로이고, 세로 스크롤과 가사 따라가기는 예전처럼 부드럽게 동작합니다.',
+      '아이폰에서 음악이 끊기거나 지직거리던 문제를 고쳤어요. 소리가 기기의 기본 재생 경로로 골장 나가게 바꾸고, 가사 화면이 1초에 하던 일도 덜어서 화면이 바쁘 때도 음악이 밀리지 않습니다.'
     ],
     en: [
       'The lyrics no longer switch on one character at a time. A soft band of light now travels across the line from left to right, like a karaoke screen: a gentle edge about three characters wide moves with the voice, and the words still to be sung wait dimmed. A line long enough to wrap keeps flowing without a break.',
       'English and Korean lyrics now share one typeface, so a line that mixes them keeps the same shapes and weight throughout.',
-      'Double-tapping on iPhone no longer zooms the screen. Tapping the player or a lyric line twice leaves the page at the same size, and vertical scrolling and lyric following work just as before.'
+      'Double-tapping on iPhone no longer zooms the screen. Tapping the player or a lyric line twice leaves the page at the same size, and vertical scrolling and lyric following work just as before.',
+      'Music no longer stutters or crackles on iPhone. Playback now goes straight through the phone’s own audio pipeline instead of an extra processing layer, and the lyrics screen does less work each second, so a busy screen no longer drags on the sound.'
     ]
   },
   {
@@ -2901,7 +2907,6 @@ function destroyAudio() {
   try { old.onended = null; old.onloadedmetadata = null; } catch (e) {}
   fadeOutAudio(old, () => {
     try { old.pause(); } catch (e) {}
-    releaseFade(old);
   });
 }
 
@@ -2912,7 +2917,8 @@ function attachAudio(t) {
   a.volume = state.volume;
   a.muted = state.muted;
   a.preload = 'metadata';
-  fadeNodes(a, t.audioURL);         // route through the gain graph when that is safe
+  canFadeElement(a);                // learn once whether this browser fades by volume
+  if (volEditable === false) { try { a.volume = 1; a.muted = !!state.muted; } catch (e) {} }
   a.onloadedmetadata = () => {
     if (audio === a && isFinite(a.duration) && a.duration > 0) {
       state.dur = a.duration;
@@ -2940,66 +2946,34 @@ function attachAudio(t) {
 }
 
 /* ---------- gentle fades ----------
-   A track should not start or stop with a hard cut. iOS Safari ignores
-   audio.volume, so the element is routed through a Web Audio gain node whenever
-   that is safe: media from this origin (or a data:/blob: URL), a browser with
-   AudioContext, and a context that is already running or that a live tap can
-   start. Everything else — a file from another origin, no AudioContext, a
-   context that will not resume, any exception — stays on the plain element and
-   fades with audio.volume, and where even that is ignored the track simply plays
-   at its own level. Fading can never make a track silent or stop it playing. */
+   A track should not start or stop with a hard cut, but nothing may stand
+   between the audio element and iOS: routing it through
+   createMediaElementSource put playback on the Web Audio clock, and whenever the
+   page's main thread stalled (lyrics scrolling, a repaint) the sound broke up
+   and crackled, and leaving the app stopped it altogether. The element now plays
+   straight out of the phone's own media pipeline and is never attached to an
+   audio graph. A fade is applied with the element's own volume, which every
+   browser but iOS honours; iOS keeps the level read-only, so there a track
+   starts and stops at its own level and loses nothing else. */
 const FADE_IN_MS = 280;
 const FADE_OUT_MS = 240;
-let actx = null;
-const fades = new WeakMap();      // Audio element -> { src, gain }
-const volRamps = new WeakMap();   // Audio element -> interval id (element-volume fallback)
+const volRamps = new WeakMap();   // Audio element -> interval id
 const pauseReqs = new WeakMap();  // Audio element -> the pause request allowed to stop it
+let volEditable = null;           // does this browser let us turn the element's volume?
 
 function fadeTarget() { return state.muted ? 0 : clamp(state.volume, 0, 1); }
 
-function gestureActive() {
-  try { return !navigator.userActivation || navigator.userActivation.isActive !== false; } catch (e) { return true; }
-}
-
-function fadeRoutable(url) {
-  try {
-    const u = new URL(url || '', location.href);
-    return u.protocol === 'data:' || u.protocol === 'blob:' || u.origin === location.origin;
-  } catch (e) { return false; }
-}
-
-function fadeNodes(a, url) {
-  if (!a) return null;
-  const cur = fades.get(a);
-  if (cur) return cur;
-  if (!fadeRoutable(url)) return null;
-  try {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return null;
-    if (!actx) actx = new AC();
-    if (actx.state !== 'running') {
-      if (!gestureActive()) return null;   // never route into a context that may stay silent
-      const pr = actx.resume ? actx.resume() : null;
-      if (pr && pr.catch) pr.catch(() => {});
-    }
-    const src = actx.createMediaElementSource(a);
-    const gain = actx.createGain();
-    gain.gain.value = 0;                   // the fade-in brings it up
-    src.connect(gain);
-    gain.connect(actx.destination);
-    const nodes = { src: src, gain: gain };
-    fades.set(a, nodes);
-    try { a.volume = 1; a.muted = false; } catch (e) {}
-    return nodes;
-  } catch (e) { return null; }
-}
-
-function releaseFade(a) {
-  const nodes = a && fades.get(a);
-  if (!nodes) return;
-  fades.delete(a);
-  try { nodes.src.disconnect(); } catch (e) {}
-  try { nodes.gain.disconnect(); } catch (e) {}
+function canFadeElement(a) {
+  if (volEditable == null) {
+    try {
+      const before = a.volume;
+      a.volume = 0.001;
+      volEditable = a.volume < 0.01;      /* iOS keeps reporting 1: the level is read-only */
+      a.volume = before;
+    } catch (e) { volEditable = false; }
+    if (!volEditable) { try { a.volume = 1; } catch (e) {} }
+  }
+  return volEditable;
 }
 
 function volRamp(a, from, to, ms) {
@@ -3015,39 +2989,22 @@ function volRamp(a, from, to, ms) {
 }
 
 function fadeTo(a, target, ms, fromSilence) {
-  const nodes = fades.get(a);
-  if (nodes && actx) {
-    try {
-      const g = nodes.gain.gain;
-      const t = actx.currentTime;
-      const start = fromSilence ? 0.0001 : Math.max(0.0001, g.value);
-      if (g.cancelAndHoldAtTime) { try { g.cancelAndHoldAtTime(t); } catch (e) { g.cancelScheduledValues(t); } }
-      else g.cancelScheduledValues(t);
-      g.setValueAtTime(start, t);
-      g.linearRampToValueAtTime(Math.max(0.0001, target), t + Math.max(0.02, ms / 1000));
-      return;
-    } catch (e) {}
-  }
-  volRamp(a, fromSilence ? 0 : a.volume, Math.max(0, target), ms);
+  if (!a) return;
+  const to = Math.max(0, target);
+  if (!canFadeElement(a)) return;          /* nothing to fade with: it plays at its own level */
+  volRamp(a, fromSilence ? 0 : a.volume, to, ms);
 }
 
 function fadeSilence(a) {
-  const nodes = fades.get(a);
-  if (nodes && actx) {
-    try {
-      const g = nodes.gain.gain;
-      g.cancelScheduledValues(actx.currentTime);
-      g.setValueAtTime(0.0001, actx.currentTime);
-    } catch (e) {}
-    return;
-  }
+  if (!a) return;
   const prev = volRamps.get(a);
-  if (prev) clearInterval(prev);
+  if (prev) { clearInterval(prev); volRamps.delete(a); }
+  if (!canFadeElement(a)) return;
   try { a.volume = 0; } catch (e) {}
 }
 
 function fadeOutAudio(a, done) {
-  if (!a) { if (done) done(); return; }
+  if (!a || !canFadeElement(a)) { if (done) done(); return; }
   let finished = false;
   let guard = 0;
   const end = () => {
@@ -3066,11 +3023,6 @@ function startPlayback(a) {
   if (!a) return false;
   applyPendingSeek(a);
   pauseReqs.delete(a);
-  /* a context the phone suspended (screen lock, a call) has to be woken before it
-     can carry sound; a wake-up that is refused leaves the element as it was */
-  if (actx && actx.state !== 'running' && actx.resume) {
-    try { const r = actx.resume(); if (r && r.catch) r.catch(() => {}); } catch (e) {}
-  }
   fadeSilence(a);
   let p = null;
   try { p = a.play(); } catch (e) {}
@@ -3080,20 +3032,13 @@ function startPlayback(a) {
   return true;
 }
 
-/* the current level is the gain when the graph is on, the element when it is not */
+/* the level lives on the element itself — nothing sits between it and the phone */
 function applyLevel() {
   if (!audio) return;
-  const nodes = fades.get(audio);
-  if (nodes && actx) {
-    try {
-      const g = nodes.gain.gain;
-      g.cancelScheduledValues(actx.currentTime);
-      g.setTargetAtTime(fadeTarget(), actx.currentTime, 0.015);
-    } catch (e) {}
-    try { audio.volume = 1; audio.muted = false; } catch (e) {}
-    return;
-  }
-  try { audio.volume = state.volume; audio.muted = state.muted; } catch (e) {}
+  try {
+    audio.muted = !!state.muted;
+    if (volEditable !== false) audio.volume = clamp(state.volume, 0, 1);
+  } catch (e) {}
 }
 
 function playTrack(id, opts) {
@@ -3494,16 +3439,25 @@ function syncAll() {
 }
 
 const progEls = {};
-const progCache = { pct: '', cur: '', rem: '' };
+const progCache = { pct: '', knob: -1, cur: '', rem: '' };
 const progEl = (id) => progEls[id] || (progEls[id] = document.getElementById(id));
 function updateProgress() {
   const p = state.dur ? clamp(state.pos / state.dur, 0, 1) : 0;
   const pct = (p * 100).toFixed(2) + '%';
   if (pct !== progCache.pct) {
     progCache.pct = pct;
-    const fill = progEl('pFill'); if (fill) fill.style.width = pct;
+    /* the fills are scaled, not widened: a transform is composited, while a new
+       width would repaint the bar (and the glass behind it) on every frame */
+    const sx = 'scaleX(' + p.toFixed(4) + ')';
+    const fill = progEl('pFill'); if (fill) fill.style.transform = sx;
+    const lf = progEl('lvFill'); if (lf) lf.style.transform = sx;
+  }
+  /* the knobs only show under a pointer, so they move in half-percent steps and
+     never lay the bar out again on every frame */
+  const knobAt = Math.round(p * 200);
+  if (knobAt !== progCache.knob) {
+    progCache.knob = knobAt;
     const knob = progEl('pKnob'); if (knob) knob.style.left = pct;
-    const lf = progEl('lvFill'); if (lf) lf.style.width = pct;
     const lk = progEl('lvKnob'); if (lk) lk.style.left = pct;
   }
   /* the clock only changes once a second — rewriting it every frame would lay
@@ -3635,6 +3589,8 @@ function onLyricsUserScroll() {
    edge is crossing are written, and nothing here reads layout. */
 const LYR_FEATHER = 3.5;      /* width of the travelling edge, in characters */
 const LYR_DIM = 0.38;         /* where a character waits before the edge arrives */
+const LYR_SWEEP_MS = 33;      /* the sweep redraws at ~30fps, not every frame */
+let lyrSweepAt = 0;
 
 function clearLineChars(line) {
   if (!line || !line.els) return;
@@ -3655,6 +3611,12 @@ function updateLineChars(force) {
   if (!n) return;
   if (!line.op || line.op.length !== n) { line.op = new Float32Array(n); line.op.fill(-1); }
   const op = line.op;
+  /* the sweep is drawn at about 30fps: on the phone a character that fades in
+     steps of a few hundredths of an opacity is indistinguishable from one
+     redrawn every frame, and half the work leaves the main thread to the sound */
+  const now = performance.now();
+  if (!force && now - lyrSweepAt < LYR_SWEEP_MS) return;
+  lyrSweepAt = now;
 
   /* where the voice is, counted in characters: 0 at the first character's
      moment, n once the last one has been sung, negative before the line starts */
@@ -3737,7 +3699,7 @@ function updateLyricsActive(force) {
     if (model[i].t <= t + 0.06) idx = i; else break;
   }
   if (force || idx !== state.lyricIdx) setActiveLine(idx, force);
-  else updateLineChars(false);
+  else updateLineChars(!!force);   /* a seek while paused must not wait for a frame */
 }
 
 /* take the position straight from the audio element, then re-mark the line */
