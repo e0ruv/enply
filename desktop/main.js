@@ -9,7 +9,7 @@
  * be started with ENPLY_URL=https://... without touching the code.
  */
 
-const { app, BrowserWindow, Menu, nativeTheme, shell } = require('electron');
+const { app, BrowserWindow, Menu, nativeTheme, shell, globalShortcut } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 
@@ -24,6 +24,7 @@ const APP_ORIGIN = (() => {
 
 const BG = '#0B0617';
 const WINDOW_ICON = path.join(__dirname, 'build', 'icon.png');
+const PRELOAD = path.join(__dirname, 'preload.js');
 const REMEMBER_SIZE = true;
 
 let mainWindow = null;
@@ -117,6 +118,65 @@ function offlinePage(code, description) {
   return 'data:text/html;charset=utf-8,' + encodeURIComponent(html);
 }
 
+/* -------------------------------------------------------------------- media keys */
+
+/*
+ * The keyboard's media keys are system hotkeys on Windows, so the page inside the
+ * window never receives them. They are taken only while ENPLY is being listened to
+ * (a track is playing here, or the window is in front); the rest of the time they
+ * stay with whatever else on the PC is playing, which is what other players expect.
+ * A key press is forwarded to the player's own button, so the site's state (queue,
+ * repeat, shuffle, playback position) stays the single source of truth.
+ */
+const MEDIA_KEYS = [
+  ['MediaPlayPause', '#btnPlay'],
+  ['MediaNextTrack', '#btnNext'],
+  ['MediaPreviousTrack', '#btnPrev']
+];
+
+let mediaKeysHeld = false;
+let mediaKeyTimer = 0;
+
+function pressPlayerButton(selector) {
+  const win = mainWindow;
+  if (!win || win.isDestroyed()) return;
+  const script = `(() => {\n    const el = document.querySelector(${JSON.stringify(selector)});\n    if (!el || el.disabled) return false;\n    el.click();\n    return true;\n  })()`;
+  win.webContents.executeJavaScript(script, true).catch(() => {});
+}
+
+function holdMediaKeys(held) {
+  if (held === mediaKeysHeld) return;
+  mediaKeysHeld = held;
+  for (const [accelerator, selector] of MEDIA_KEYS) {
+    try {
+      if (held) {
+        globalShortcut.register(accelerator, () => pressPlayerButton(selector));
+      } else {
+        globalShortcut.unregister(accelerator);
+      }
+    } catch {
+      /* a key another app already owns: leave it there */
+    }
+  }
+}
+
+function refreshMediaKeys(win) {
+  if (!win || win.isDestroyed()) {
+    holdMediaKeys(false);
+    return;
+  }
+  if (win.isFocused()) {
+    holdMediaKeys(true);
+    return;
+  }
+  win.webContents
+    .executeJavaScript("(navigator.mediaSession && navigator.mediaSession.playbackState) || 'none'", true)
+    .then((state) => {
+      if (!win.isDestroyed()) holdMediaKeys(state === 'playing');
+    })
+    .catch(() => holdMediaKeys(false));
+}
+
 /* ---------------------------------------------------------------------- window */
 
 function createWindow() {
@@ -133,6 +193,7 @@ function createWindow() {
     autoHideMenuBar: true,
     show: false,
     webPreferences: {
+      preload: PRELOAD,
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
@@ -145,13 +206,22 @@ function createWindow() {
   win.once('ready-to-show', () => {
     if (state.maximized) win.maximize();
     win.show();
+    refreshMediaKeys(win);
   });
 
   win.on('resize', () => saveState(win));
   win.on('close', () => saveState(win));
   win.on('closed', () => {
+    if (mediaKeyTimer) clearInterval(mediaKeyTimer);
+    mediaKeyTimer = 0;
+    holdMediaKeys(false);
     if (mainWindow === win) mainWindow = null;
   });
+
+  // the media keys follow whether ENPLY is the thing being listened to
+  win.on('focus', () => refreshMediaKeys(win));
+  win.on('blur', () => refreshMediaKeys(win));
+  mediaKeyTimer = setInterval(() => refreshMediaKeys(win), 4000);
 
   // keep the app name in the title bar; the page's own title stays inside the page
   win.on('page-title-updated', (event) => event.preventDefault());
@@ -259,5 +329,12 @@ if (!singleInstance) {
 
   app.on('window-all-closed', () => {
     if (process.platform !== 'darwin') app.quit();
+  });
+
+  app.on('will-quit', () => {
+    if (mediaKeyTimer) clearInterval(mediaKeyTimer);
+    mediaKeyTimer = 0;
+    mediaKeysHeld = false;
+    globalShortcut.unregisterAll();
   });
 }

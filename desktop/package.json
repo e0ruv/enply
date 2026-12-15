@@ -1,7 +1,7 @@
 {
   "name": "enply-desktop",
   "productName": "ENPLY",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "ENPLY - enp's playlist as a Windows desktop app",
   "main": "main.js",
   "author": {
@@ -33,6 +33,7 @@
     },
     "files": [
       "main.js",
+      "preload.js",
       "package.json",
       "build/icon.png"
     ],
@@ -54,11 +55,11 @@
       "artifactName": "ENPLY-${version}-win-x64.exe"
     },
     "portable": {
-      "artifactName": "ENPLY-${version}-win-x64.exe",
+      "artifactName": "ENPLY-Portable.exe",
       "requestExecutionLevel": "user"
     },
     "nsis": {
-      "artifactName": "ENPLY-${version}-win-x64-setup.exe",
+      "artifactName": "ENPLY-Setup.exe",
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
