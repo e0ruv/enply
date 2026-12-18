@@ -4,7 +4,7 @@
    away instead of being hidden behind an older cache. The cache only answers
    when the network is unavailable (offline / flaky connection). */
 
-const CACHE = 'enply-shell-v7';
+const CACHE = 'enply-shell-v8';
 const CORE = [
   './',
   './index.html',

@@ -1924,7 +1924,18 @@ const I18N = {
 
 const PATCH_NOTES = [
   {
-    ver: 'v1.8.5', date: '2026.12.18', latest: true,
+    ver: 'v1.8.6', date: '2026.12.18', latest: true,
+    ko: [
+      '곡 링크를 보내면 이제 메신저 미리보기에 로고 대신 그 곡의 커버 사진과 제목·아티스트가 떠요. 어떤 노래를 보낸 건지 누르기 전에 바로 알 수 있어요.',
+      '미리보기나 링크를 누르면 곧바로 그 곡의 지금 재생 화면이 열려요. 홈 주소를 공유할 때는 예전처럼 ENPLY 토끼 로고 미리보기가 그대로 나와요.'
+    ],
+    en: [
+      'Sharing a track link now shows that track’s cover art, title and artist in the messenger preview instead of the ENPLY logo, so you can tell which song it is before tapping.',
+      'Tapping the preview or link opens that track’s Now Playing screen straight away. Sharing the home address still shows the ENPLY bunny logo preview as before.'
+    ]
+  },
+  {
+    ver: 'v1.8.5', date: '2026.12.18', latest: false,
     ko: [
       '곡마다 링크를 보내는 공유 버튼이 생겼어요. 카드와 리스트, 미니 플레이어, 지금 재생 화면 어디서든 공유 아이콘을 누르면 모바일에서는 공유 시트가 열리고, 그 밖에는 곡 링크가 복사돼요.',
       '보낸 링크로 들어가면 그 곡이 바로 선택된 지금 재생 화면이 열려요. 재생이 시작되면 그대로 듣고, 브라우저가 자동 재생을 막으면 가운데 재생 버튼만 한 번 누르면 됩니다. 홈 목록의 해당 곡도 은은하게 빛나며 위치를 알려 줘요.',
@@ -5575,16 +5586,33 @@ const MQ = (function () {
 })();
 
 /* ===================== 10-3. track share links ===================== */
-/* A shared link holds only the track id: <origin><path>?track=<id>. The origin and
-   path come from the page itself, so the same code produces
-   https://e0ruv.github.io/enply/?track=t1 live and http://localhost:8000/?track=t1
-   in a preview. */
+/* Every published track has a tiny static page at t/<id>/ whose preview tags
+   carry that track's own cover, title and artist; the page then forwards a real
+   visitor on to <origin><path>?track=<id>. The origin and path come from the
+   page itself, so the same code produces https://e0ruv.github.io/enply/t/t1/
+   live and http://localhost:8000/t/t1/ in a preview. The list of ids that have
+   a static page comes from data/og-pages.json (built together with the pages by
+   tools/build-track-pages.py); a track added in this browser that has no page
+   yet falls back to the plain ?track=<id> link, which still opens Now Playing. */
+let ogPageIds = null;           /* ids with a static t/<id>/ page; null = not read */
+async function loadOgPages() {
+  try {
+    const stamp = Math.floor(Date.now() / 60000);
+    const res = await fetch('./data/og-pages.json?v=' + stamp, { cache: 'no-store' });
+    if (!res.ok) return;
+    const data = await res.json();
+    const ids = Array.isArray(data) ? data : (data && data.ids);
+    if (Array.isArray(ids)) ogPageIds = new Set(ids.map(String));
+  } catch (e) { /* keep null and use the t/<id>/ form for the site's tracks */ }
+}
 function trackShareUrl(id) {
-  let base;
-  if (location.protocol === 'file:') base = location.href.split('#')[0].split('?')[0];
-  else base = location.origin + location.pathname;
-  base = base.replace(/index\.html?$/i, '');
-  return base + '?track=' + encodeURIComponent(id);
+  const key = encodeURIComponent(id);
+  if (location.protocol === 'file:') {
+    return location.href.split('#')[0].split('?')[0] + '?track=' + key;
+  }
+  const base = (location.origin + location.pathname).replace(/index\.html?$/i, '');
+  if (ogPageIds && !ogPageIds.has(String(id))) return base + '?track=' + key;
+  return base + 't/' + key + '/';
 }
 
 function slugifyTrack(s) {
@@ -5756,6 +5784,7 @@ async function init() {
   loadGhToken();
   loadPublished();
   await loadSiteTracks();
+  await loadOgPages();
   await loadUserTracks();
   await loadEdits();
   if (!getTrack(state.trackId)) { const f = allTracks()[0]; state.trackId = f ? f.id : null; state.dur = f ? f.duration : 0; }
